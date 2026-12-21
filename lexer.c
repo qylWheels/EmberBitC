@@ -1,9 +1,76 @@
 #include "lexer.h"
 
+#define STB_DS_IMPLEMENTATION
+#include "stb_ds.h"
+
+#include <ctype.h>
+#include <limits.h>
+#include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct keyword_info {
+    size_t len;
+    enum token_type type;
+};
+
+struct symbol_info {
+    size_t len;
+    enum token_type type;
+};
+
+struct {
+    const char *key;
+    struct keyword_info value;
+} *keywords = NULL;
+
+struct {
+    const char *key;
+    struct symbol_info value;
+} *symbols = NULL;
+
 struct lexer_error lexer_init(struct lexer *l, const char *src) {
+    /* Initialize lexer states. */
     l->line = 0;
     l->col = 0;
     l->_curr = src;
+
+    /* Initialize keywords. */
+    shput(keywords, "var", (struct keyword_info){3, TOKEN_KW_VAR});
+    shput(keywords, "const", (struct keyword_info){5, TOKEN_KW_CONST});
+    shput(keywords, "if", (struct keyword_info){2, TOKEN_KW_IF});
+    shput(keywords, "else", (struct keyword_info){4, TOKEN_KW_ELSE});
+    shput(keywords, "while", (struct keyword_info){5, TOKEN_KW_WHILE});
+    shput(keywords, "struct", (struct keyword_info){6, TOKEN_KW_STRUCT});
+    shput(keywords, "func", (struct keyword_info){4, TOKEN_KW_FUNC});
+    shput(keywords, "return", (struct keyword_info){6, TOKEN_KW_RETURN});
+    shput(keywords, "static_methods",
+          (struct keyword_info){14, TOKEN_KW_STATIC_METHODS});
+    shput(keywords, "methods", (struct keyword_info){7, TOKEN_KW_METHODS});
+    shput(keywords, "interface", (struct keyword_info){9, TOKEN_KW_INTEREFACE});
+    shput(keywords, "interfaces",
+          (struct keyword_info){10, TOKEN_KW_INTEREFACES});
+
+    /* Initialize symbols. */
+    shput(symbols, "<=", (struct symbol_info){2, TOKEN_SB_LESS_EQUAL});
+    shput(symbols, "<", (struct symbol_info){1, TOKEN_SB_LESS});
+    shput(symbols, "==", (struct symbol_info){2, TOKEN_SB_EQUAL});
+    shput(symbols, "=", (struct symbol_info){1, TOKEN_SB_ASSIGN});
+    shput(symbols, "!=", (struct symbol_info){2, TOKEN_SB_NOT_EQUAL});
+    shput(symbols, ">=", (struct symbol_info){2, TOKEN_SB_GREATER_EQUAL});
+    shput(symbols, ">", (struct symbol_info){1, TOKEN_SB_GREATER});
+    shput(symbols, "->", (struct symbol_info){2, TOKEN_SB_ARROW});
+    shput(symbols, "-", (struct symbol_info){1, TOKEN_SB_SUB});
+    shput(symbols, "+", (struct symbol_info){1, TOKEN_SB_ADD});
+    shput(symbols, "*", (struct symbol_info){1, TOKEN_SB_MUL});
+    shput(symbols, "/", (struct symbol_info){1, TOKEN_SB_DIV});
+    shput(symbols, "&", (struct symbol_info){1, TOKEN_SB_AND});
+    shput(symbols, "::", (struct symbol_info){2, TOKEN_SB_DOUBLE_COLON});
+    shput(symbols, ".", (struct symbol_info){1, TOKEN_SB_DOT});
+    shput(symbols, "(", (struct symbol_info){1, TOKEN_SB_LEFT_PAREN});
+    shput(symbols, ")", (struct symbol_info){1, TOKEN_SB_RIGHT_PAREN});
+
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
 
@@ -12,7 +79,77 @@ struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {}
 struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
                                        struct token *toks) {}
 
-struct lexer_error lexer_peek_next_token(struct lexer *l, struct token *tok) {}
+struct lexer_error lexer_peek_next_token(const struct lexer *l,
+                                         struct token *tok) {
+    const char *p = l->_curr;
+    /* Store current line and column number temporarily because lexer is
+     * const in peek mode. */
+    uint64_t line = l->line, col = l->col;
 
-struct lexer_error lexer_peek_next_n_tokens(struct lexer *l, uint64_t n,
+    /* Skip whitespace. */
+    while (isspace(*p)) {
+        if (*p == '\n') {
+            line++;
+            col = 0;
+        } else {
+            col++;
+        }
+        p++;
+    }
+
+    /* Keywords */
+    for (int i = 0; i < shlen(keywords); i++) {
+        const struct keyword_info *kw = &keywords[i];
+        if (strncmp(p, kw->key, kw->len) == 0) {
+            tok->type = kw->type;
+            tok->start = p;
+            tok->end = p + kw->len;
+            col += kw->len;
+            return (struct lexer_error){.type = LEXER_ERR_OK};
+        }
+    }
+
+    /* Identifier */
+    if (isalpha(*p) || *p == '_') {
+        const char *q = p;
+        while (isalnum(*q) || *q == '_') {
+            q++;
+        }
+        tok->type = TOKEN_ID;
+        tok->start = p;
+        tok->end = q;
+        tok->u.id_start = p;
+        tok->u.id_end = q;
+        col += (q - p);
+        return (struct lexer_error){.type = LEXER_ERR_OK};
+    }
+
+    /* Integer literal */
+    if (isdigit(*p)) {
+        const char *q = NULL;
+        tok->u.i = strtoll(p, &q, 10);
+        tok->type = TOKEN_LIT_INT;
+        tok->start = p;
+        tok->end = q;
+        col += (q - p);
+        return (struct lexer_error){.type = LEXER_ERR_OK};
+    }
+
+    /* Symbol */
+    for (int i = 0; i < shlen(symbols); i++) {
+        const struct symbol_info *sb = &symbols[i];
+        if (strncmp(p, sb->key, sb->len) == 0) {
+            tok->type = sb->type;
+            tok->start = p;
+            tok->end = p + sb->len;
+            col += sb->len;
+            return (struct lexer_error){.type = LEXER_ERR_OK};
+        }
+    }
+
+    return (struct lexer_error){
+        .type = LEXER_ERR_INVALID_TOKEN, .line = line, .col = col, .start = p};
+}
+
+struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
                                             struct token *toks) {}
