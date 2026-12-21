@@ -59,6 +59,7 @@ enum lexer_error {
 struct lexer {
     uint64_t line, col;
     const char *curr;
+    struct token *token_arena;
 };
 
 #endif /* _EMBERBIT_LEXER_H_ */
