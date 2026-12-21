@@ -37,39 +37,40 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     l->_curr = src;
 
     /* Initialize keywords. */
-    shput(keywords, "var", (struct keyword_info){3, TOKEN_KW_VAR});
-    shput(keywords, "const", (struct keyword_info){5, TOKEN_KW_CONST});
-    shput(keywords, "if", (struct keyword_info){2, TOKEN_KW_IF});
-    shput(keywords, "else", (struct keyword_info){4, TOKEN_KW_ELSE});
-    shput(keywords, "while", (struct keyword_info){5, TOKEN_KW_WHILE});
-    shput(keywords, "struct", (struct keyword_info){6, TOKEN_KW_STRUCT});
-    shput(keywords, "func", (struct keyword_info){4, TOKEN_KW_FUNC});
-    shput(keywords, "return", (struct keyword_info){6, TOKEN_KW_RETURN});
+    shput(keywords, "var", ((struct keyword_info){3, TOKEN_KW_VAR}));
+    shput(keywords, "const", ((struct keyword_info){5, TOKEN_KW_CONST}));
+    shput(keywords, "if", ((struct keyword_info){2, TOKEN_KW_IF}));
+    shput(keywords, "else", ((struct keyword_info){4, TOKEN_KW_ELSE}));
+    shput(keywords, "while", ((struct keyword_info){5, TOKEN_KW_WHILE}));
+    shput(keywords, "struct", ((struct keyword_info){6, TOKEN_KW_STRUCT}));
+    shput(keywords, "func", ((struct keyword_info){4, TOKEN_KW_FUNC}));
+    shput(keywords, "return", ((struct keyword_info){6, TOKEN_KW_RETURN}));
     shput(keywords, "static_methods",
-          (struct keyword_info){14, TOKEN_KW_STATIC_METHODS});
-    shput(keywords, "methods", (struct keyword_info){7, TOKEN_KW_METHODS});
-    shput(keywords, "interface", (struct keyword_info){9, TOKEN_KW_INTEREFACE});
+          ((struct keyword_info){14, TOKEN_KW_STATIC_METHODS}));
+    shput(keywords, "methods", ((struct keyword_info){7, TOKEN_KW_METHODS}));
+    shput(keywords, "interface",
+          ((struct keyword_info){9, TOKEN_KW_INTEREFACE}));
     shput(keywords, "interfaces",
-          (struct keyword_info){10, TOKEN_KW_INTEREFACES});
+          ((struct keyword_info){10, TOKEN_KW_INTEREFACES}));
 
     /* Initialize symbols. */
-    shput(symbols, "<=", (struct symbol_info){2, TOKEN_SB_LESS_EQUAL});
-    shput(symbols, "<", (struct symbol_info){1, TOKEN_SB_LESS});
-    shput(symbols, "==", (struct symbol_info){2, TOKEN_SB_EQUAL});
-    shput(symbols, "=", (struct symbol_info){1, TOKEN_SB_ASSIGN});
-    shput(symbols, "!=", (struct symbol_info){2, TOKEN_SB_NOT_EQUAL});
-    shput(symbols, ">=", (struct symbol_info){2, TOKEN_SB_GREATER_EQUAL});
-    shput(symbols, ">", (struct symbol_info){1, TOKEN_SB_GREATER});
-    shput(symbols, "->", (struct symbol_info){2, TOKEN_SB_ARROW});
-    shput(symbols, "-", (struct symbol_info){1, TOKEN_SB_SUB});
-    shput(symbols, "+", (struct symbol_info){1, TOKEN_SB_ADD});
-    shput(symbols, "*", (struct symbol_info){1, TOKEN_SB_MUL});
-    shput(symbols, "/", (struct symbol_info){1, TOKEN_SB_DIV});
-    shput(symbols, "&", (struct symbol_info){1, TOKEN_SB_AND});
-    shput(symbols, "::", (struct symbol_info){2, TOKEN_SB_DOUBLE_COLON});
-    shput(symbols, ".", (struct symbol_info){1, TOKEN_SB_DOT});
-    shput(symbols, "(", (struct symbol_info){1, TOKEN_SB_LEFT_PAREN});
-    shput(symbols, ")", (struct symbol_info){1, TOKEN_SB_RIGHT_PAREN});
+    shput(symbols, "<=", ((struct symbol_info){2, TOKEN_SB_LESS_EQUAL}));
+    shput(symbols, "<", ((struct symbol_info){1, TOKEN_SB_LESS}));
+    shput(symbols, "==", ((struct symbol_info){2, TOKEN_SB_EQUAL}));
+    shput(symbols, "=", ((struct symbol_info){1, TOKEN_SB_ASSIGN}));
+    shput(symbols, "!=", ((struct symbol_info){2, TOKEN_SB_NOT_EQUAL}));
+    shput(symbols, ">=", ((struct symbol_info){2, TOKEN_SB_GREATER_EQUAL}));
+    shput(symbols, ">", ((struct symbol_info){1, TOKEN_SB_GREATER}));
+    shput(symbols, "->", ((struct symbol_info){2, TOKEN_SB_ARROW}));
+    shput(symbols, "-", ((struct symbol_info){1, TOKEN_SB_SUB}));
+    shput(symbols, "+", ((struct symbol_info){1, TOKEN_SB_ADD}));
+    shput(symbols, "*", ((struct symbol_info){1, TOKEN_SB_MUL}));
+    shput(symbols, "/", ((struct symbol_info){1, TOKEN_SB_DIV}));
+    shput(symbols, "&", ((struct symbol_info){1, TOKEN_SB_AND}));
+    shput(symbols, "::", ((struct symbol_info){2, TOKEN_SB_DOUBLE_COLON}));
+    shput(symbols, ".", ((struct symbol_info){1, TOKEN_SB_DOT}));
+    shput(symbols, "(", ((struct symbol_info){1, TOKEN_SB_LEFT_PAREN}));
+    shput(symbols, ")", ((struct symbol_info){1, TOKEN_SB_RIGHT_PAREN}));
 
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
