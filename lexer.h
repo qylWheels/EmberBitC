@@ -45,7 +45,7 @@ enum token_type {
 };
 struct token {
     enum token_type type;
-    char *start, *end; /* [start, end) */
+    const char *start, *end; /* [start, end) */
     union {
         int i;
         const char *id_start, *id_end; /* [id_start, id_end) */
