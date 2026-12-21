@@ -41,5 +41,13 @@ enum token_type {
     /* Identifiers */
     TOKEN_ID,
 };
+struct token {
+    enum token_type type;
+    char *start, *end; /* [start, end) */
+    union {
+        int i;
+        const char *id;
+    } u;
+};
 
 #endif /* _EMBERBIT_LEXER_H_ */
