@@ -48,7 +48,7 @@ struct token {
     char *start, *end; /* [start, end) */
     union {
         int i;
-        const char *id;
+        const char *id_start, *id_end; /* [id_start, id_end) */
     } u;
 };
 
