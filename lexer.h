@@ -52,9 +52,14 @@ struct token {
     } u;
 };
 
-enum lexer_error {
+enum lexer_error_type {
     LEXER_ERR_OK = 0,
     LEXER_ERR_INVALID_TOKEN,
+};
+struct lexer_error {
+    enum lexer_error_type type;
+    uint64_t line, col;
+    const char *pos;
 };
 struct lexer {
     uint64_t line, col;
