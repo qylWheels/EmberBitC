@@ -50,4 +50,9 @@ struct token {
     } u;
 };
 
+enum lexer_error {
+    LEXER_ERR_OK = 0,
+    LEXER_ERR_INVALID_TOKEN,
+};
+
 #endif /* _EMBERBIT_LEXER_H_ */
