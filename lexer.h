@@ -1,0 +1,45 @@
+#ifndef _EMBERBIT_LEXER_H_
+#define _EMBERBIT_LEXER_H_
+
+enum token_type {
+    /* Keywords */
+    TOKEN_KW_VAR = 0,
+    TOKEN_KW_CONST,
+    TOKEN_KW_IF,
+    TOKEN_KW_ELSE,
+    TOKEN_KW_WHILE,
+    TOKEN_KW_STRUCT,
+    TOKEN_KW_FUNC,
+    TOKEN_KW_RETURN,
+    TOKEN_KW_STATIC_METHODS,
+    TOKEN_KW_METHODS,
+    TOKEN_KW_INTEREFACE,
+    TOKEN_KW_INTEREFACES,
+
+    /* Symbols */
+    TOKEN_SB_LESS,
+    TOKEN_SB_LESS_EQUAL,
+    TOKEN_SB_EQUAL,
+    TOKEN_SB_GREATER,
+    TOKEN_SB_GREATER_EQUAL,
+    TOKEN_SB_NOT_EQUAL,
+    TOKEN_SB_ASSIGN,
+    TOKEN_SB_ADD,
+    TOKEN_SB_SUB,
+    TOKEN_SB_MUL,
+    TOKEN_SB_DIV,
+    TOKEN_SB_AND,
+    TOKEN_SB_DOUBLE_COLON,
+    TOKEN_SB_DOT,
+    TOKEN_SB_ARROW,
+    TOKEN_SB_LEFT_PAREN,
+    TOKEN_SB_RIGHT_PAREN,
+
+    /* Literals */
+    TOKEN_LIT_INT,
+
+    /* Identifiers */
+    TOKEN_ID,
+};
+
+#endif /* _EMBERBIT_LEXER_H_ */
