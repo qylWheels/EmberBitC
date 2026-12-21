@@ -1,6 +1,8 @@
 #ifndef _EMBERBIT_LEXER_H_
 #define _EMBERBIT_LEXER_H_
 
+#include <stdint.h>
+
 enum token_type {
     /* Keywords */
     TOKEN_KW_VAR = 0,
@@ -53,6 +55,10 @@ struct token {
 enum lexer_error {
     LEXER_ERR_OK = 0,
     LEXER_ERR_INVALID_TOKEN,
+};
+struct lexer {
+    uint64_t line, col;
+    const char *curr;
 };
 
 #endif /* _EMBERBIT_LEXER_H_ */
