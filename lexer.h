@@ -59,7 +59,7 @@ enum lexer_error_type {
 struct lexer_error {
     enum lexer_error_type type;
     uint64_t line, col;
-    const char *pos;
+    const char *start, *end; /* [start, end) */
 };
 struct lexer {
     uint64_t line, col;
