@@ -1,0 +1,2 @@
+project('emberbit', 'c')
+executable('emberbit', ['main.c', 'lexer.c'])
