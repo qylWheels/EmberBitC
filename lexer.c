@@ -4,7 +4,6 @@
 #include "stb_ds.h"
 
 #include <ctype.h>
-#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -126,7 +125,7 @@ struct lexer_error lexer_peek_next_token(const struct lexer *l,
 
     /* Integer literal */
     if (isdigit(*p)) {
-        const char *q = NULL;
+        char *q = NULL;
         tok->u.i = strtoll(p, &q, 10);
         tok->type = TOKEN_LIT_INT;
         tok->start = p;
