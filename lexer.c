@@ -1,6 +1,12 @@
 #include "lexer.h"
 
-struct lexer_error lexer_init(struct lexer *l, const char *src) {}
+struct lexer_error lexer_init(struct lexer *l, const char *src) {
+    l->line = 0;
+    l->col = 0;
+    l->_curr = src;
+    l->_token_arena = NULL;
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
 
 struct lexer_error lexer_next_token(struct lexer *l, struct token **tok) {}
 
