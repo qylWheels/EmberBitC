@@ -64,7 +64,6 @@ struct lexer_error {
 struct lexer {
     uint64_t line, col;
     const char *_curr;
-    struct token *_token_arena;
 };
 
 struct lexer_error lexer_init(struct lexer *l, const char *src);
