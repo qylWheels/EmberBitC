@@ -100,12 +100,11 @@ struct lexer_error lexer_peek_next_token(const struct lexer *l,
 
     /* Keywords */
     for (int i = 0; i < shlen(keywords); i++) {
-        const struct keyword_info *kw = &keywords[i];
-        if (strncmp(p, kw->key, kw->len) == 0) {
-            tok->type = kw->type;
+        if (strncmp(p, keywords[i].key, keywords[i].value.len) == 0) {
+            tok->type = keywords[i].value.type;
             tok->start = p;
-            tok->end = p + kw->len;
-            col += kw->len;
+            tok->end = p + keywords[i].value.len;
+            col += keywords[i].value.len;
             return (struct lexer_error){.type = LEXER_ERR_OK};
         }
     }
@@ -138,12 +137,11 @@ struct lexer_error lexer_peek_next_token(const struct lexer *l,
 
     /* Symbol */
     for (int i = 0; i < shlen(symbols); i++) {
-        const struct symbol_info *sb = &symbols[i];
-        if (strncmp(p, sb->key, sb->len) == 0) {
-            tok->type = sb->type;
+        if (strncmp(p, symbols[i].key, symbols[i].value.len) == 0) {
+            tok->type = symbols[i].value.type;
             tok->start = p;
-            tok->end = p + sb->len;
-            col += sb->len;
+            tok->end = p + symbols[i].value.len;
+            col += symbols[i].value.len;
             return (struct lexer_error){.type = LEXER_ERR_OK};
         }
     }
