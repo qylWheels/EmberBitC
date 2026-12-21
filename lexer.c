@@ -74,7 +74,29 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
 
-struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {}
+struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
+    /* Skip whitespace. */
+    while (isspace(*l->_curr)) {
+        if (*l->_curr == '\n') {
+            l->line++;
+            l->col = 0;
+        } else {
+            l->col++;
+        }
+        l->_curr++;
+    }
+
+    struct lexer_error err = lexer_peek_next_token(l, tok);
+    if (err.type != LEXER_ERR_OK) {
+        return err;
+    }
+
+    // Push current position forward.
+    l->_curr = tok->end;
+    l->col += (tok->end - tok->start);
+
+    return err;
+}
 
 struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
                                        struct token *toks) {}
