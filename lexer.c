@@ -4,6 +4,7 @@
 #include "stb_ds.h"
 
 #include <ctype.h>
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -130,13 +131,18 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
         }
 
         /* Keywords */
+        bool is_keyword = false;
         for (int i = 0; i < shlen(keywords); i++) {
             if (strncmp(p, keywords[i].key, keywords[i].value.len) == 0) {
                 tok->type = keywords[i].value.type;
                 tok->start = p;
                 tok->end = p + keywords[i].value.len;
                 col += keywords[i].value.len;
+                is_keyword = true;
             }
+        }
+        if (is_keyword) {
+            continue;
         }
 
         /* Identifier */
@@ -151,6 +157,7 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
             tok->u.id_start = p;
             tok->u.id_end = q;
             col += (q - p);
+            continue;
         }
 
         /* Integer literal */
@@ -161,16 +168,22 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
             tok->start = p;
             tok->end = q;
             col += (q - p);
+            continue;
         }
 
         /* Symbol */
+        bool is_symbol = false;
         for (int i = 0; i < shlen(symbols); i++) {
             if (strncmp(p, symbols[i].key, symbols[i].value.len) == 0) {
                 tok->type = symbols[i].value.type;
                 tok->start = p;
                 tok->end = p + symbols[i].value.len;
                 col += symbols[i].value.len;
+                is_symbol = true;
             }
+        }
+        if (is_symbol) {
+            continue;
         }
 
         return (struct lexer_error){.type = LEXER_ERR_INVALID_TOKEN,
