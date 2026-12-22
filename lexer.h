@@ -67,7 +67,26 @@ struct lexer_error {
     uint64_t line, col;
     const char *start, *end; /* [start, end) */
 };
+struct _keyword_info {
+    size_t _len;
+    enum token_type _type;
+};
+
+struct _symbol_info {
+    size_t _len;
+    enum token_type _type;
+};
 struct lexer {
+    struct {
+        const char *key;
+        struct _keyword_info value;
+    } *_keywords;
+
+    struct {
+        const char *key;
+        struct _symbol_info value;
+    } *_symbols;
+
     uint64_t line, col;
     const char *_curr;
 };

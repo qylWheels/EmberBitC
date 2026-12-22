@@ -10,26 +10,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-struct keyword_info {
-    size_t len;
-    enum token_type type;
-};
-
-struct symbol_info {
-    size_t len;
-    enum token_type type;
-};
-
-struct {
-    const char *key;
-    struct keyword_info value;
-} *keywords = NULL;
-
-struct {
-    const char *key;
-    struct symbol_info value;
-} *symbols = NULL;
-
 struct lexer_error lexer_init(struct lexer *l, const char *src) {
     /* Initialize lexer states. */
     l->line = 0;
