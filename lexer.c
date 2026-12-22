@@ -140,6 +140,8 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
                 tok->type = keywords[i].value.type;
                 tok->start = p;
                 tok->end = p + keywords[i].value.len;
+                tok->line = line;
+                tok->col = col;
                 col += keywords[i].value.len;
                 is_keyword = true;
             }
@@ -157,6 +159,8 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
             tok->type = TOKEN_ID;
             tok->start = p;
             tok->end = q;
+            tok->line = line;
+            tok->col = col;
             tok->u.id_start = p;
             tok->u.id_end = q;
             col += (q - p);
@@ -170,6 +174,8 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
             tok->type = TOKEN_LIT_INT;
             tok->start = p;
             tok->end = q;
+            tok->line = line;
+            tok->col = col;
             col += (q - p);
             continue;
         }
@@ -181,6 +187,8 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
                 tok->type = symbols[i].value.type;
                 tok->start = p;
                 tok->end = p + symbols[i].value.len;
+                tok->line = line;
+                tok->col = col;
                 col += symbols[i].value.len;
                 is_symbol = true;
             }
