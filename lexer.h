@@ -36,6 +36,8 @@ enum token_type {
     TOKEN_SB_ARROW,
     TOKEN_SB_LEFT_PAREN,
     TOKEN_SB_RIGHT_PAREN,
+    TOKEN_SB_LEFT_CURLY_BRACE,
+    TOKEN_SB_RIGHT_CURLY_BRACE,
 
     /* Literals */
     TOKEN_LIT_INT,

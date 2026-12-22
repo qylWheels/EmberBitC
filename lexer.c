@@ -70,6 +70,8 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(symbols, ".", ((struct symbol_info){1, TOKEN_SB_DOT}));
     shput(symbols, "(", ((struct symbol_info){1, TOKEN_SB_LEFT_PAREN}));
     shput(symbols, ")", ((struct symbol_info){1, TOKEN_SB_RIGHT_PAREN}));
+    shput(symbols, "{", ((struct symbol_info){1, TOKEN_SB_LEFT_CURLY_BRACE}));
+    shput(symbols, "}", ((struct symbol_info){1, TOKEN_SB_RIGHT_CURLY_BRACE}));
 
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
