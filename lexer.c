@@ -61,6 +61,13 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
 
+struct lexer_error lexer_deinit(struct lexer *l) {
+    shfree(l->_keywords);
+    shfree(l->_symbols);
+
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
+
 struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
     return lexer_next_n_tokens(l, 1, tok);
 }
