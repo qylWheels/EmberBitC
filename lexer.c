@@ -119,14 +119,15 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
 
         /* Keywords */
         bool is_keyword = false;
-        for (int i = 0; i < shlen(keywords); i++) {
-            if (strncmp(p, keywords[i].key, keywords[i].value.len) == 0) {
-                tok->type = keywords[i].value.type;
+        for (int i = 0; i < shlen(l->_keywords); i++) {
+            if (strncmp(p, l->_keywords[i].key, l->_keywords[i].value._len) ==
+                0) {
+                tok->type = l->_keywords[i].value._type;
                 tok->start = p;
-                tok->end = p + keywords[i].value.len;
+                tok->end = p + l->_keywords[i].value._len;
                 tok->line = line;
                 tok->col = col;
-                col += keywords[i].value.len;
+                col += l->_keywords[i].value._len;
                 is_keyword = true;
             }
         }
@@ -166,14 +167,15 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
 
         /* Symbol */
         bool is_symbol = false;
-        for (int i = 0; i < shlen(symbols); i++) {
-            if (strncmp(p, symbols[i].key, symbols[i].value.len) == 0) {
-                tok->type = symbols[i].value.type;
+        for (int i = 0; i < shlen(l->_symbols); i++) {
+            if (strncmp(p, l->_symbols[i].key, l->_symbols[i].value._len) ==
+                0) {
+                tok->type = l->_symbols[i].value._type;
                 tok->start = p;
-                tok->end = p + symbols[i].value.len;
+                tok->end = p + l->_symbols[i].value._len;
                 tok->line = line;
                 tok->col = col;
-                col += symbols[i].value.len;
+                col += l->_symbols[i].value._len;
                 is_symbol = true;
             }
         }
