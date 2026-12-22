@@ -1,6 +1,7 @@
 #ifndef _EMBERBIT_PARSER_H_
 #define _EMBERBIT_PARSER_H_
 
+#include "lexer.h"
 #include "types.h"
 
 #include <stdint.h>
@@ -148,9 +149,17 @@ struct top_def {
     } u;
 };
 
-enum parser_error {
+enum parser_error_kind {
     PARSER_ERROR_OK,
     PARSER_ERROR_SYNTAX,
+};
+struct parser_error {
+    enum parser_error_kind kind;
+    uint64_t line, col;
+    const char *msg;
+};
+struct parser {
+    struct token *toks;
 };
 
 #endif /* _EMBERBIT_PARSER_H_ */
