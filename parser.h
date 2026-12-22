@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-enum expr_type {
+enum expr_kind {
     EXPR_INT_LIT,
     EXPR_ID,
     EXPR_UNARY,
