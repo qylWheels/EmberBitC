@@ -9,6 +9,8 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr);
+static struct parser_error parser_parse_type(struct parser *p,
+                                             struct type *type);
 
 #define handle_lex_err(lerr)                                                   \
     if (lerr.type != LEXER_ERR_OK) {                                           \
