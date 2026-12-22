@@ -105,73 +105,79 @@ struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
 
 struct lexer_error lexer_peek_next_token(const struct lexer *l,
                                          struct token *tok) {
-    const char *p = l->_curr;
-    /* Store current line and column number temporarily because lexer is
-     * const in peek mode. */
-    uint64_t line = l->line, col = l->col;
-
-    /* Skip whitespace. */
-    while (isspace(*p)) {
-        if (*p == '\n') {
-            line++;
-            col = 0;
-        } else {
-            col++;
-        }
-        p++;
-    }
-
-    /* Keywords */
-    for (int i = 0; i < shlen(keywords); i++) {
-        if (strncmp(p, keywords[i].key, keywords[i].value.len) == 0) {
-            tok->type = keywords[i].value.type;
-            tok->start = p;
-            tok->end = p + keywords[i].value.len;
-            col += keywords[i].value.len;
-            return (struct lexer_error){.type = LEXER_ERR_OK};
-        }
-    }
-
-    /* Identifier */
-    if (isalpha(*p) || *p == '_') {
-        const char *q = p;
-        while (isalnum(*q) || *q == '_') {
-            q++;
-        }
-        tok->type = TOKEN_ID;
-        tok->start = p;
-        tok->end = q;
-        tok->u.id_start = p;
-        tok->u.id_end = q;
-        col += (q - p);
-        return (struct lexer_error){.type = LEXER_ERR_OK};
-    }
-
-    /* Integer literal */
-    if (isdigit(*p)) {
-        char *q = NULL;
-        tok->u.i = strtoll(p, &q, 10);
-        tok->type = TOKEN_LIT_INT;
-        tok->start = p;
-        tok->end = q;
-        col += (q - p);
-        return (struct lexer_error){.type = LEXER_ERR_OK};
-    }
-
-    /* Symbol */
-    for (int i = 0; i < shlen(symbols); i++) {
-        if (strncmp(p, symbols[i].key, symbols[i].value.len) == 0) {
-            tok->type = symbols[i].value.type;
-            tok->start = p;
-            tok->end = p + symbols[i].value.len;
-            col += symbols[i].value.len;
-            return (struct lexer_error){.type = LEXER_ERR_OK};
-        }
-    }
-
-    return (struct lexer_error){
-        .type = LEXER_ERR_INVALID_TOKEN, .line = line, .col = col, .start = p};
+    return lexer_peek_next_n_tokens(l, 1, tok);
 }
 
 struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
-                                            struct token *toks) {}
+                                            struct token *toks) {
+    for (int i = 0; i < n; i++) {
+        struct token *tok = &toks[i];
+
+        const char *p = l->_curr;
+        /* Store current line and column number temporarily because lexer is
+         * const in peek mode. */
+        uint64_t line = l->line, col = l->col;
+
+        /* Skip whitespace. */
+        while (isspace(*p)) {
+            if (*p == '\n') {
+                line++;
+                col = 0;
+            } else {
+                col++;
+            }
+            p++;
+        }
+
+        /* Keywords */
+        for (int i = 0; i < shlen(keywords); i++) {
+            if (strncmp(p, keywords[i].key, keywords[i].value.len) == 0) {
+                tok->type = keywords[i].value.type;
+                tok->start = p;
+                tok->end = p + keywords[i].value.len;
+                col += keywords[i].value.len;
+            }
+        }
+
+        /* Identifier */
+        if (isalpha(*p) || *p == '_') {
+            const char *q = p;
+            while (isalnum(*q) || *q == '_') {
+                q++;
+            }
+            tok->type = TOKEN_ID;
+            tok->start = p;
+            tok->end = q;
+            tok->u.id_start = p;
+            tok->u.id_end = q;
+            col += (q - p);
+        }
+
+        /* Integer literal */
+        if (isdigit(*p)) {
+            char *q = NULL;
+            tok->u.i = strtoll(p, &q, 10);
+            tok->type = TOKEN_LIT_INT;
+            tok->start = p;
+            tok->end = q;
+            col += (q - p);
+        }
+
+        /* Symbol */
+        for (int i = 0; i < shlen(symbols); i++) {
+            if (strncmp(p, symbols[i].key, symbols[i].value.len) == 0) {
+                tok->type = symbols[i].value.type;
+                tok->start = p;
+                tok->end = p + symbols[i].value.len;
+                col += symbols[i].value.len;
+            }
+        }
+
+        return (struct lexer_error){.type = LEXER_ERR_INVALID_TOKEN,
+                                    .line = line,
+                                    .col = col,
+                                    .start = p};
+    }
+
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
