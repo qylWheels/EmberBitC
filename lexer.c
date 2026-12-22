@@ -54,19 +54,19 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
 
     /* Initialize symbols. */
     shput(symbols, "<=", ((struct symbol_info){2, TOKEN_SB_LESS_EQUAL}));
-    shput(symbols, "<", ((struct symbol_info){1, TOKEN_SB_LESS}));
     shput(symbols, "==", ((struct symbol_info){2, TOKEN_SB_EQUAL}));
-    shput(symbols, "=", ((struct symbol_info){1, TOKEN_SB_ASSIGN}));
-    shput(symbols, "!=", ((struct symbol_info){2, TOKEN_SB_NOT_EQUAL}));
     shput(symbols, ">=", ((struct symbol_info){2, TOKEN_SB_GREATER_EQUAL}));
-    shput(symbols, ">", ((struct symbol_info){1, TOKEN_SB_GREATER}));
+    shput(symbols, "!=", ((struct symbol_info){2, TOKEN_SB_NOT_EQUAL}));
+    shput(symbols, "::", ((struct symbol_info){2, TOKEN_SB_DOUBLE_COLON}));
     shput(symbols, "->", ((struct symbol_info){2, TOKEN_SB_ARROW}));
-    shput(symbols, "-", ((struct symbol_info){1, TOKEN_SB_SUB}));
+    shput(symbols, "<", ((struct symbol_info){1, TOKEN_SB_LESS}));
+    shput(symbols, "=", ((struct symbol_info){1, TOKEN_SB_ASSIGN}));
+    shput(symbols, ">", ((struct symbol_info){1, TOKEN_SB_GREATER}));
     shput(symbols, "+", ((struct symbol_info){1, TOKEN_SB_ADD}));
+    shput(symbols, "-", ((struct symbol_info){1, TOKEN_SB_SUB}));
     shput(symbols, "*", ((struct symbol_info){1, TOKEN_SB_MUL}));
     shput(symbols, "/", ((struct symbol_info){1, TOKEN_SB_DIV}));
     shput(symbols, "&", ((struct symbol_info){1, TOKEN_SB_AND}));
-    shput(symbols, "::", ((struct symbol_info){2, TOKEN_SB_DOUBLE_COLON}));
     shput(symbols, ".", ((struct symbol_info){1, TOKEN_SB_DOT}));
     shput(symbols, "(", ((struct symbol_info){1, TOKEN_SB_LEFT_PAREN}));
     shput(symbols, ")", ((struct symbol_info){1, TOKEN_SB_RIGHT_PAREN}));
