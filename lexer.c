@@ -32,9 +32,9 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(l->_keywords, "methods",
           ((struct _keyword_info){7, TOKEN_KW_METHODS}));
     shput(l->_keywords, "interface",
-          ((struct _keyword_info){9, TOKEN_KW_INTEREFACE}));
+          ((struct _keyword_info){9, TOKEN_KW_INTERFACE}));
     shput(l->_keywords, "interfaces",
-          ((struct _keyword_info){10, TOKEN_KW_INTEREFACES}));
+          ((struct _keyword_info){10, TOKEN_KW_INTERFACES}));
 
     /* Initialize symbols. */
     shput(l->_symbols, "<=", ((struct _symbol_info){2, TOKEN_SB_LESS_EQUAL}));
