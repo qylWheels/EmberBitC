@@ -54,6 +54,7 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(l->_symbols, "&", ((struct _symbol_info){1, TOKEN_SB_AND}));
     shput(l->_symbols, ",", ((struct _symbol_info){1, TOKEN_SB_COMMA}));
     shput(l->_symbols, ".", ((struct _symbol_info){1, TOKEN_SB_DOT}));
+    shput(l->_symbols, ";", ((struct _symbol_info){1, TOKEN_SB_SEMICOLON}));
     shput(l->_symbols, ":", ((struct _symbol_info){1, TOKEN_SB_COLON}));
     shput(l->_symbols, "(", ((struct _symbol_info){1, TOKEN_SB_LEFT_PAREN}));
     shput(l->_symbols, ")", ((struct _symbol_info){1, TOKEN_SB_RIGHT_PAREN}));
