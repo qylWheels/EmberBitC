@@ -3,7 +3,18 @@
 
 #include "types.h"
 
+enum expr_type {
+    EXPR_INT_LIT,
+    EXPR_ID,
+    EXPR_UNARY,
+    EXPR_BINARY,
+    EXPR_CALL,
+    EXPR_GET_MEMBER,
+    EXPR_GET_MEMBER_OF_PTR,
+    EXPR_GET_STATIC_METHOD,
+};
 struct expr;
+
 struct stmt;
 
 struct func_decl {
