@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+#include <stdint.h>
+
 enum expr_kind {
     EXPR_INT_LIT,
     EXPR_ID,
@@ -13,7 +15,54 @@ enum expr_kind {
     EXPR_GET_MEMBER_OF_PTR,
     EXPR_GET_STATIC_METHOD,
 };
-struct expr;
+enum prefix_op {
+    PREFIX_OP_NOT,
+    PREFIX_OP_MINUS,
+};
+enum infix_op {
+    /* Arithmetic operators */
+    INFIX_OP_ADD,
+    INFIX_OP_SUB,
+    INFIX_OP_MUL,
+    INFIX_OP_DIV,
+
+    /* Comparison operators */
+    INFIX_OP_LESS,
+    INFIX_OP_LESS_EQUAL,
+    INFIX_OP_EQUAL,
+    INFIX_OP_GREATER,
+    INFIX_OP_GREATER_EQUAL,
+    INFIX_OP_NOT_EQUAL,
+
+    /* Access operators */
+    INFIX_OP_GET_MEMBER,
+    INFIX_OP_GET_MEMBER_OF_PTR,
+    INFIX_OP_GET_STATIC_METHOD,
+};
+enum suffix_op {
+    SUFFIX_OP_CALL,
+};
+struct expr {
+    enum expr_kind kind;
+    union {
+        int64_t i;
+        struct {
+            const char *start, *end;
+        } id;
+        struct {
+            enum prefix_op op;
+            struct expr *e;
+        } prefix;
+        struct {
+            enum infix_op op;
+            struct expr *lhs, *rhs;
+        } infix;
+        struct {
+            enum suffix_op op;
+            struct expr *e;
+        } suffix;
+    } u;
+};
 
 struct stmt;
 
