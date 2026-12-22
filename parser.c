@@ -1,7 +1,7 @@
 #include "parser.h"
 
-struct parser_error parser_init(struct parser *p, struct token *toks) {
-    p->toks = toks;
+struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
+    p->lexer = lexer;
     return (struct parser_error){0, NULL};
 }
 

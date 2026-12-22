@@ -159,10 +159,10 @@ struct parser_error {
     const char *msg;
 };
 struct parser {
-    struct token *toks;
+    struct lexer *lexer;
 };
 
-struct parser_error parser_init(struct parser *p, struct token *toks);
+struct parser_error parser_init(struct parser *p, struct lexer *lexer);
 /* *top_defs must be NULL and we will use stb_array to store the parsed top
  * definitions in it. */
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs);
