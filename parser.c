@@ -3,6 +3,13 @@
 
 #include "stb_ds.h"
 
+static struct parser_error parser_parse_top_def(struct parser *p,
+                                                struct top_def *def);
+static struct parser_error parser_parse_stmt(struct parser *p,
+                                             struct stmt *stmt);
+static struct parser_error parser_parse_expr(struct parser *p,
+                                             struct expr *expr);
+
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     return (struct parser_error){0, NULL};
