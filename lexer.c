@@ -78,6 +78,11 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
 }
 
 struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
+    return lexer_next_n_tokens(l, 1, tok);
+}
+
+struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
+                                       struct token *toks) {
     /* Skip whitespace. */
     while (isspace(*l->_curr)) {
         if (*l->_curr == '\n') {
@@ -89,20 +94,18 @@ struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
         l->_curr++;
     }
 
-    struct lexer_error err = lexer_peek_next_token(l, tok);
+    struct lexer_error err = lexer_peek_next_n_tokens(l, n, toks);
     if (err.type != LEXER_ERR_OK) {
         return err;
     }
 
     // Push current position forward.
-    l->_curr = tok->end;
-    l->col += (tok->end - tok->start);
+    l->_curr = toks[n - 1].end;
+    l->line = toks[n - 1].line;
+    l->col = toks[n - 1].col;
 
     return err;
 }
-
-struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
-                                       struct token *toks) {}
 
 struct lexer_error lexer_peek_next_token(const struct lexer *l,
                                          struct token *tok) {
