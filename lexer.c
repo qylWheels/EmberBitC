@@ -12,6 +12,8 @@
 
 struct lexer_error lexer_init(struct lexer *l, const char *src) {
     /* Initialize lexer states. */
+    l->_keywords = NULL;
+    l->_symbols = NULL;
     l->line = 0;
     l->col = 0;
     l->_curr = src;
