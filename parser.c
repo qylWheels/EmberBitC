@@ -10,6 +10,14 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr);
 
+#define handle_lex_err(lerr)                                                   \
+    if (lerr.type != LEXER_ERR_OK) {                                           \
+        return (struct parser_error){.kind = PARSER_ERR_LEX,                   \
+                                     .line = lerr.line,                        \
+                                     .col = lerr.col,                          \
+                                     .u.lerr = lerr};                          \
+    }
+
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     return (struct parser_error){0, NULL};
