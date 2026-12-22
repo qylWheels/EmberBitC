@@ -110,13 +110,13 @@ struct lexer_error lexer_peek_next_token(const struct lexer *l,
 
 struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
                                             struct token *toks) {
+    const char *p = l->_curr;
+    /* Store current line and column number temporarily because lexer is
+     * const in peek mode. */
+    uint64_t line = l->line, col = l->col;
+
     for (int i = 0; i < n; i++) {
         struct token *tok = &toks[i];
-
-        const char *p = l->_curr;
-        /* Store current line and column number temporarily because lexer is
-         * const in peek mode. */
-        uint64_t line = l->line, col = l->col;
 
         /* Skip whitespace. */
         while (isspace(*p)) {
