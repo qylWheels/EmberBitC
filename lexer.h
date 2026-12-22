@@ -48,6 +48,8 @@ enum token_type {
 struct token {
     enum token_type type;
     const char *start, *end; /* [start, end) */
+    /* Line and column number of the start of the token, 0-based. */
+    uint64_t line, col;
     union {
         int64_t i;
         struct {
