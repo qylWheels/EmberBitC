@@ -150,13 +150,16 @@ struct top_def {
 };
 
 enum parser_error_kind {
-    PARSER_ERROR_OK,
-    PARSER_ERROR_SYNTAX,
+    PARSER_ERR_OK,
+    PARSER_ERR_LEX,
+    PARSER_ERR_SYNTAX,
 };
 struct parser_error {
     enum parser_error_kind kind;
     uint64_t line, col;
-    const char *msg;
+    union {
+        struct lexer_error lerr;
+    } u;
 };
 struct parser {
     struct lexer *lexer;
