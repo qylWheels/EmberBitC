@@ -64,7 +64,49 @@ struct expr {
     } u;
 };
 
-struct stmt;
+enum stmt_kind {
+    STMT_CONST_DEF,
+    STMT_VAR_DEF,
+    STMT_ASSIGN,
+    STMT_RETURN,
+    STMT_IF,
+    STMT_WHILE,
+    STMT_EXPR,
+};
+struct stmt {
+    enum stmt_kind kind;
+    union {
+        struct {
+            const char *id_start, *id_end;
+            struct type *type; /* Nullable. */
+            struct expr e;
+        } const_def;
+        struct {
+            const char *id_start, *id_end;
+            struct type *type; /* Nullable. */
+            struct expr e;
+        } var_def;
+        struct {
+            const char *id_start, *id_end;
+            struct expr e;
+        } assign;
+        struct {
+            struct expr e;
+        } return_;
+        struct {
+            struct expr guard;
+            struct stmt *then_stmts;
+            struct stmt *else_stmts;
+        } if_;
+        struct {
+            struct expr guard;
+            struct stmt *stmts;
+        } while_;
+        struct {
+            struct expr e;
+        } expr;
+    } u;
+};
 
 struct func_decl {
     const char *id_start, *id_end;
