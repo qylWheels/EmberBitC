@@ -102,7 +102,7 @@ struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
     // Push current position forward.
     l->_curr = toks[n - 1].end;
     l->line = toks[n - 1].line;
-    l->col = toks[n - 1].col;
+    l->col = toks[n - 1].col + (toks[n - 1].end - toks[n - 1].start);
 
     return err;
 }
