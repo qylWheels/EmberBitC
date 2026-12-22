@@ -148,4 +148,9 @@ struct top_def {
     } u;
 };
 
+enum parser_error {
+    PARSER_ERROR_OK,
+    PARSER_ERROR_SYNTAX,
+};
+
 #endif /* _EMBERBIT_PARSER_H_ */
