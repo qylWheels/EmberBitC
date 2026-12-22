@@ -3,9 +3,16 @@
 
 #include "types.h"
 
-struct func_decl;
-struct stmt;
 struct expr;
+struct stmt;
+
+struct func_decl {
+    const char *id_start, *id_end;
+    struct {
+        const char *id_start, *id_end;
+        struct type type;
+    } *params;
+};
 
 enum top_def_type {
     TOP_DEF_IMPORT,
@@ -29,11 +36,7 @@ struct top_def {
             } *fields;
         } struct_def;
         struct {
-            const char *id_start, *id_end;
-            struct {
-                const char *id_start, *id_end;
-                struct type type;
-            } *params;
+            struct func_decl decl;
             struct stmt *stmts;
         } func_def;
         struct {
