@@ -55,7 +55,26 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {
 }
 
 static struct interpreter_error
-interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {}
+interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
+    struct interpreter_error err;
+    switch (stmt->kind) {
+        case STMT_CONST_DEF: {
+            struct _interpreter_value result;
+            err = interpreter_eval_expr(interp, &stmt->u.const_def.e, &result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+            /* Add to environment. */
+            shput(interp->_root_env.env, stmt->u.const_def.id, result);
+            break;
+        }
+        default: {
+            abort();
+            break;
+        }
+    }
+    return err;
+}
 
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr) {}
