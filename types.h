@@ -9,9 +9,7 @@ enum type_kind {
 struct type {
     enum type_kind type;
     union {
-        struct {
-            const char *trivial_start, *trivial_end;
-        } trivial;
+        const char *trivial;
         struct type *const_ptr;
         struct type *var_ptr;
     } u;
