@@ -77,7 +77,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             (void)lexer_skip_token(p->lexer);
 
             /* Identifier. */
-            lexer_next_token(p->lexer, &tok);
+            lerr = lexer_next_token(p->lexer, &tok);
             handle_lex_err(lerr);
             if (tok.type != TOKEN_ID) {
                 return (struct parser_error){
@@ -112,7 +112,10 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             return (struct parser_error){.kind = PARSER_ERR_OK};
         }
         default: {
-            break;
+            return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                         .line = tok.line,
+                                         .col = tok.col,
+                                         .u.msg = "expected statement"};
         }
     }
 }
@@ -139,9 +142,14 @@ static struct parser_error parser_parse_expr(struct parser *p,
             break;
         }
         default: {
-            break;
+            return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                         .line = tok.line,
+                                         .col = tok.col,
+                                         .u.msg = "expected expression"};
         }
     }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
 static struct parser_error parser_parse_type(struct parser *p,
