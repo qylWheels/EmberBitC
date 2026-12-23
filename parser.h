@@ -93,18 +93,6 @@ struct stmt {
         } assign;
         struct {
             struct expr e;
-        } return_;
-        struct {
-            struct expr guard;
-            struct stmt *then_stmts;
-            struct stmt *else_stmts;
-        } if_;
-        struct {
-            struct expr guard;
-            struct stmt *stmts;
-        } while_;
-        struct {
-            struct expr e;
         } expr;
     } u;
 };
