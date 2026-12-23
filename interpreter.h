@@ -3,6 +3,7 @@
 
 #include "parser.h"
 #include "types.h"
+#include <stdint.h>
 
 enum interpreter_error_kind {
     INTERPRETER_ERR_OK,
@@ -19,7 +20,7 @@ struct interpreter_error {
 struct _interpreter_value {
     struct type type;
     union {
-        int i;
+        int64_t i;
     } u;
 };
 
