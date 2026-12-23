@@ -70,10 +70,13 @@ static struct parser_error parser_parse_stmt(struct parser *p,
     handle_lex_err(lerr);
 
     switch (tok.type) {
-        case TOKEN_KW_CONST: {
-            stmt->kind = STMT_CONST_DEF;
+        case TOKEN_KW_CONST:
+        case TOKEN_KW_VAR: {
+            bool is_const = tok.type == TOKEN_KW_CONST;
 
-            /* "const" keyword. */
+            stmt->kind = is_const ? STMT_CONST_DEF : STMT_VAR_DEF;
+
+            /* "const"/"var" keyword. */
             (void)lexer_skip_token(p->lexer);
 
             /* Identifier. */
@@ -86,11 +89,20 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                     .col = tok.col,
                     .u.msg = "expected identifier in const definition"};
             }
-            stmt->u.const_def.id =
-                strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            if (is_const) {
+                stmt->u.const_def.id =
+                    strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            } else {
+                stmt->u.var_def.id =
+                    strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            }
 
             /* We won't parse type now. */
-            stmt->u.const_def.type = NULL;
+            if (is_const) {
+                stmt->u.const_def.type = NULL;
+            } else {
+                stmt->u.var_def.type = NULL;
+            }
 
             /* "=" */
             lerr = lexer_next_token(p->lexer, &tok);
@@ -107,7 +119,11 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             struct expr expr;
             perr = parser_parse_expr(p, &expr);
             handle_parse_err(perr);
-            stmt->u.const_def.e = expr;
+            if (is_const) {
+                stmt->u.const_def.e = expr;
+            } else {
+                stmt->u.var_def.e = expr;
+            }
 
             return (struct parser_error){.kind = PARSER_ERR_OK};
         }
