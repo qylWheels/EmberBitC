@@ -49,11 +49,13 @@ static struct parser_error parser_parse_expr(struct parser *p,
         case TOKEN_LIT_INT: {
             expr->kind = EXPR_INT_LIT;
             expr->u.i = tok.u.i;
+            (void)lexer_skip_token(p->lexer);
             break;
         }
         case TOKEN_ID: {
             expr->kind = EXPR_ID;
             expr->u.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            (void)lexer_skip_token(p->lexer);
             break;
         }
         default: {
