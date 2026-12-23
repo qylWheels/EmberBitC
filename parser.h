@@ -106,6 +106,7 @@ enum top_def_type {
     TOP_DEF_STRUCT,
     TOP_DEF_FUNC,
     TOP_DEF_INTERFACE,
+    TOP_DEF_STMT,
 };
 struct top_def {
     enum top_def_type type;
@@ -130,6 +131,7 @@ struct top_def {
             const char *id;
             struct func_decl *func_decls;
         } interface_def;
+        struct stmt stmt;
     } u;
 };
 
