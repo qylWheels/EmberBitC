@@ -7,22 +7,6 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-struct interpreter_value {
-    struct type type;
-    union {
-        int i;
-    } u;
-};
-
-struct interpreter_env {
-    struct interpreter_env *parent;
-    struct interpreter_env *children;
-    struct {
-        const char *key;
-        struct interpreter_value value;
-    } env;
-};
-
 static struct interpreter_error
 interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def);
 static struct interpreter_error
