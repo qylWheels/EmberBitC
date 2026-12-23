@@ -23,6 +23,11 @@ static struct parser_error parser_parse_type(struct parser *p,
                                      .u.lerr = lerr};                          \
     }
 
+#define handle_parse_err(perr)                                                 \
+    if (perr.kind != PARSER_ERR_OK) {                                          \
+        return perr;                                                           \
+    }
+
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     strpool_init(&p->strpool);
