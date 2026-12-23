@@ -36,7 +36,24 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt) {}
 
 static struct parser_error parser_parse_expr(struct parser *p,
-                                             struct expr *expr) {}
+                                             struct expr *expr) {
+    struct lexer_error lerr;
+    struct token tok;
+
+    lerr = lexer_peek_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+
+    switch (tok.type) {
+        case TOKEN_LIT_INT: {
+            expr->kind = EXPR_INT_LIT;
+            expr->u.i = tok.u.i;
+            break;
+        }
+        default: {
+            break;
+        }
+    }
+}
 
 static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type) {}
