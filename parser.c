@@ -42,7 +42,7 @@ static struct parser_error parser_parse_expr(struct parser *p,
     struct lexer_error lerr;
     struct token tok;
 
-    lerr = lexer_peek_next_token(p->lexer, &tok);
+    lerr = lexer_peek_token(p->lexer, &tok);
     handle_lex_err(lerr);
 
     switch (tok.type) {
