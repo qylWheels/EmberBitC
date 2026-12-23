@@ -15,8 +15,11 @@ struct interpreter_error {
     } u;
 };
 
+struct interpreter_env;
+
 struct interpreter {
     struct top_def **_top_defs;
+    struct interpreter_env *_root_env;
 };
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
