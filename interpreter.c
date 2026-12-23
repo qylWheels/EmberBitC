@@ -12,7 +12,8 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def);
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt);
 static struct interpreter_error
-interpreter_eval_expr(struct interpreter *interp, struct expr *expr);
+interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
+                      struct _interpreter_value *result);
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs) {
@@ -77,4 +78,20 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
 }
 
 static struct interpreter_error
-interpreter_eval_expr(struct interpreter *interp, struct expr *expr) {}
+interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
+                      struct _interpreter_value *result) {
+    struct interpreter_error err;
+    switch (expr->kind) {
+        case EXPR_INT_LIT: {
+            result->type =
+                (struct type){.type = TYPE_TRIVIAL, .u.trivial = "int"};
+            result->u.i = expr->u.i;
+            break;
+        }
+        default: {
+            abort();
+            break;
+        }
+    }
+    return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
+}
