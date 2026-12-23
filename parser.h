@@ -159,6 +159,7 @@ struct parser_error {
     uint64_t line, col;
     union {
         struct lexer_error lerr;
+        const char *msg;
     } u;
 };
 struct parser {
