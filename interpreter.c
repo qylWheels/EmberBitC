@@ -15,6 +15,9 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
-struct interpreter_error interpreter_deinit(struct interpreter *interp) {}
+struct interpreter_error interpreter_deinit(struct interpreter *interp) {
+    interp->_top_defs = NULL;
+    return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
+}
 
 struct interpreter_error interpreter_run(struct interpreter *interp) {}
