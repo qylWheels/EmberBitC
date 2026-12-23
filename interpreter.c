@@ -28,3 +28,12 @@ struct interpreter_error interpreter_deinit(struct interpreter *interp) {
 }
 
 struct interpreter_error interpreter_run(struct interpreter *interp) {}
+
+static struct interpreter_error
+interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {}
+
+static struct interpreter_error
+interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {}
+
+static struct interpreter_error
+interpreter_eval_expr(struct interpreter *interp, struct expr *expr) {}
