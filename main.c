@@ -13,7 +13,9 @@ int main(void) {
     parser_init(&parser, &lexer);
 
     struct top_def *top_defs = NULL;
-    parser_parse(&parser, &top_defs);
+    (void)parser_parse(&parser, &top_defs);
+    printf("kw=const, id=%s, e=%lld\n", top_defs[0].u.stmt.u.const_def.id,
+           top_defs[0].u.stmt.u.const_def.e.u.i);
 
     parser_deinit(&parser);
     lexer_deinit(&lexer);
