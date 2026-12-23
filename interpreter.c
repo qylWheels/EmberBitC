@@ -17,7 +17,7 @@ static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr);
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
-                                          struct top_def *top_defs) {
+                                          struct top_def **top_defs) {
     interp->_top_defs = top_defs;
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
