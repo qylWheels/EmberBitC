@@ -2,6 +2,7 @@
 #define _EMBERBIT_PARSER_H_
 
 #include "lexer.h"
+#include "strpool.h"
 #include "types.h"
 
 #include <stdint.h>
@@ -147,6 +148,7 @@ struct parser_error {
 };
 struct parser {
     struct lexer *lexer;
+    struct strpool strpool;
 };
 
 struct parser_error parser_init(struct parser *p, struct lexer *lexer);
