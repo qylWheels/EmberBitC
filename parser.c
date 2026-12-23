@@ -31,7 +31,7 @@ static struct parser_error parser_parse_type(struct parser *p,
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     strpool_init(&p->strpool);
-    return (struct parser_error){0, NULL};
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {
@@ -149,5 +149,5 @@ static struct parser_error parser_parse_type(struct parser *p,
 
 struct parser_error parser_deinit(struct parser *p) {
     strpool_deinit(&p->strpool);
-    return (struct parser_error){0, NULL};
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
