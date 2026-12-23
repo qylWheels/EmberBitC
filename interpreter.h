@@ -15,11 +15,25 @@ struct interpreter_error {
     } u;
 };
 
-struct interpreter_env;
+struct _interpreter_value {
+    struct type type;
+    union {
+        int i;
+    } u;
+};
+
+struct _interpreter_env {
+    struct _interpreter_env *parent;
+    struct _interpreter_env *children;
+    struct {
+        const char *key;
+        struct _interpreter_value value;
+    } env;
+};
 
 struct interpreter {
     struct top_def **_top_defs;
-    struct interpreter_env *_root_env;
+    struct _interpreter_env *_root_env;
 };
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
