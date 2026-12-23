@@ -1,5 +1,6 @@
 #include "parser.h"
 #include "lexer.h"
+#include "strpool.h"
 
 #include "stb_ds.h"
 
@@ -24,6 +25,7 @@ static struct parser_error parser_parse_type(struct parser *p,
 
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
+    strpool_init(&p->strpool);
     return (struct parser_error){0, NULL};
 }
 
@@ -59,5 +61,6 @@ static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type) {}
 
 struct parser_error parser_deinit(struct parser *p) {
+    strpool_deinit(&p->strpool);
     return (struct parser_error){0, NULL};
 }
