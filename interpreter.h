@@ -2,6 +2,7 @@
 #define _EMBERBIT_INTERPRETER_H_
 
 #include "parser.h"
+#include "types.h"
 
 enum interpreter_error_kind {
     INTERPRETER_ERR_OK,
