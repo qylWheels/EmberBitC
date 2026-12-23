@@ -35,7 +35,63 @@ static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def) {}
 
 static struct parser_error parser_parse_stmt(struct parser *p,
-                                             struct stmt *stmt) {}
+                                             struct stmt *stmt) {
+    struct lexer_error lerr;
+    struct parser_error perr;
+    struct token tok;
+
+    lerr = lexer_peek_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+
+    switch (tok.type) {
+        case TOKEN_KW_CONST: {
+            stmt->kind = STMT_CONST_DEF;
+
+            /* "const" keyword. */
+            (void)lexer_skip_token(p->lexer);
+
+            /* Identifier. */
+            lexer_next_token(p->lexer, &tok);
+            handle_lex_err(lerr);
+            if (tok.type != TOKEN_ID) {
+                return (struct parser_error){
+                    .kind = PARSER_ERR_SYNTAX,
+                    .line = tok.line,
+                    .col = tok.col,
+                    .u.msg = "expected identifier in const definition"};
+            }
+            stmt->u.const_def.id =
+                strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+
+            /* We won't parse type now. */
+            stmt->u.const_def.type = NULL;
+
+            /* "=" */
+            lerr = lexer_next_token(p->lexer, &tok);
+            handle_lex_err(lerr);
+            if (tok.type != TOKEN_SB_ASSIGN) {
+                return (struct parser_error){
+                    .kind = PARSER_ERR_SYNTAX,
+                    .line = tok.line,
+                    .col = tok.col,
+                    .u.msg = "expected '=' in const definition"};
+            }
+
+            /* Expression. */
+            struct expr expr;
+            perr = parser_parse_expr(p, &expr);
+            if (perr.kind != PARSER_ERR_OK) {
+                return perr;
+            }
+            stmt->u.const_def.e = expr;
+
+            return (struct parser_error){.kind = PARSER_ERR_OK};
+        }
+        default: {
+            break;
+        }
+    }
+}
 
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr) {
