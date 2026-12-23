@@ -47,9 +47,7 @@ struct expr {
     enum expr_kind kind;
     union {
         int64_t i;
-        struct {
-            const char *start, *end;
-        } id;
+        const char *id;
         struct {
             enum prefix_op op;
             struct expr *e;
