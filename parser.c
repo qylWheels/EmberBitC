@@ -51,6 +51,11 @@ static struct parser_error parser_parse_expr(struct parser *p,
             expr->u.i = tok.u.i;
             break;
         }
+        case TOKEN_ID: {
+            expr->kind = EXPR_ID;
+            expr->u.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            break;
+        }
         default: {
             break;
         }
