@@ -3,7 +3,6 @@
 
 #include <stdbool.h>
 struct strpool {
-    const char **_strs;
     struct {
         const char *key;
         bool value; /* Makes no sense, only for stb_map's happiness. */
