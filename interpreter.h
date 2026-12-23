@@ -29,7 +29,7 @@ struct _interpreter_env {
     struct {
         const char *key;
         struct _interpreter_value value;
-    } env;
+    } *env;
 };
 
 struct interpreter {
