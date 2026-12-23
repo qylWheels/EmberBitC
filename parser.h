@@ -76,17 +76,17 @@ struct stmt {
     enum stmt_kind kind;
     union {
         struct {
-            const char *id_start, *id_end;
+            const char *id;
             struct type *type; /* Nullable. */
             struct expr e;
         } const_def;
         struct {
-            const char *id_start, *id_end;
+            const char *id;
             struct type *type; /* Nullable. */
             struct expr e;
         } var_def;
         struct {
-            const char *id_start, *id_end;
+            const char *id;
             struct expr e;
         } assign;
         struct {
@@ -96,9 +96,9 @@ struct stmt {
 };
 
 struct func_decl {
-    const char *id_start, *id_end;
+    const char *id;
     struct {
-        const char *id_start, *id_end;
+        const char *id;
         struct type type;
     } *params;
 };
@@ -114,13 +114,13 @@ struct top_def {
     union {
         struct {
             struct {
-                const char *part_start, *part_end;
+                const char *part;
             } *parts;
         } import;
         struct {
-            const char *id_start, *id_end;
+            const char *id;
             struct {
-                const char *id_start, *id_end;
+                const char *id;
                 struct type type;
             } *fields;
         } struct_def;
@@ -129,7 +129,7 @@ struct top_def {
             struct stmt *stmts;
         } func_def;
         struct {
-            const char *id_start, *id_end;
+            const char *id;
             struct func_decl *func_decls;
         } interface_def;
     } u;
