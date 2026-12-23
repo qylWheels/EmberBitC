@@ -59,14 +59,27 @@ static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
     struct interpreter_error err;
     switch (stmt->kind) {
-        case STMT_CONST_DEF: {
+        case STMT_CONST_DEF:
+        case STMT_VAR_DEF: {
+            bool is_const = stmt->kind == STMT_CONST_DEF;
+
             struct _interpreter_value result;
-            err = interpreter_eval_expr(interp, &stmt->u.const_def.e, &result);
+            if (is_const) {
+                err = interpreter_eval_expr(interp, &stmt->u.const_def.e,
+                                            &result);
+            } else {
+                err =
+                    interpreter_eval_expr(interp, &stmt->u.var_def.e, &result);
+            }
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
             /* Add to environment. */
-            shput(interp->_root_env.env, stmt->u.const_def.id, result);
+            if (is_const) {
+                shput(interp->_root_env.env, stmt->u.const_def.id, result);
+            } else {
+                shput(interp->_root_env.env, stmt->u.var_def.id, result);
+            }
             break;
         }
         default: {
