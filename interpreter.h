@@ -34,7 +34,7 @@ struct _interpreter_env {
 
 struct interpreter {
     struct top_def **_top_defs;
-    struct _interpreter_env *_root_env;
+    struct _interpreter_env _root_env;
 };
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
