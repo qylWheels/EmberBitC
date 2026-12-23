@@ -90,7 +90,7 @@ struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
         l->_curr++;
     }
 
-    struct lexer_error err = lexer_peek_n_tokens(l, n, toks);
+    struct lexer_error err = lexer_peek_next_n_tokens(l, n, toks);
     if (err.type != LEXER_ERR_OK) {
         return err;
     }
@@ -103,12 +103,13 @@ struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
     return err;
 }
 
-struct lexer_error lexer_peek_token(const struct lexer *l, struct token *tok) {
-    return lexer_peek_n_tokens(l, 1, tok);
+struct lexer_error lexer_peek_next_token(const struct lexer *l,
+                                         struct token *tok) {
+    return lexer_peek_next_n_tokens(l, 1, tok);
 }
 
-struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
-                                       struct token *toks) {
+struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
+                                            struct token *toks) {
     const char *p = l->_curr;
     /* Store current line and column number temporarily because lexer is
      * const in peek mode. */

@@ -1,18 +1,25 @@
 #include "lexer.h"
-#include "parser.h"
 
 #include <stdio.h>
 
 int main(void) {
-    const char *input = "this_is_a_var";
+    const char *input = "func add(var a: int, var b: int) int {\n"
+                        "    return a + b;\n"
+                        "}";
 
     struct lexer lexer;
     lexer_init(&lexer, input);
 
-    struct parser parser;
-    parser_init(&parser, &lexer);
-
-    struct parser_error err = parser_parse(&parser, NULL);
+    while (1) {
+        struct token tok;
+        struct lexer_error err = lexer_next_token(&lexer, &tok);
+        if (err.type != LEXER_ERR_OK) {
+            printf("Error in line %llu, col %llu: %s\n", err.line, err.col,
+                   err.start);
+            break;
+        }
+        printf("%.*s\n", (int)(tok.end - tok.start), tok.start);
+    }
 
     lexer_deinit(&lexer);
 
