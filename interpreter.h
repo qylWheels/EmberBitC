@@ -1,0 +1,27 @@
+#ifndef _EMBERBIT_INTERPRETER_H_
+#define _EMBERBIT_INTERPRETER_H_
+
+#include "parser.h"
+
+enum interpreter_error_kind {
+    INTERPRETER_ERR_OK,
+    INTERPRETER_ERR_TYPE,
+};
+
+struct interpreter_error {
+    enum interpreter_error_kind kind;
+    union {
+        const char *msg;
+    } u;
+};
+
+struct interpreter {
+    struct top_def *_top_defs;
+};
+
+struct interpreter_error interpreter_init(struct interpreter *interp,
+                                          struct top_def *top_defs);
+struct interpreter_error interpreter_deinit(struct interpreter *interp);
+struct interpreter_error interpreter_run(struct interpreter *interp);
+
+#endif /* _EMBERBIT_INTERPRETER_H_ */
