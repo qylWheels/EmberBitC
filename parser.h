@@ -67,9 +67,6 @@ enum stmt_kind {
     STMT_CONST_DEF,
     STMT_VAR_DEF,
     STMT_ASSIGN,
-    STMT_RETURN,
-    STMT_IF,
-    STMT_WHILE,
     STMT_EXPR,
 };
 struct stmt {
