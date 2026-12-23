@@ -17,6 +17,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr);
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs) {
     interp->_top_defs = top_defs;
+    interp->_root_env = (struct _interpreter_env){
+        .parent = NULL, .children = NULL, .env = NULL};
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
