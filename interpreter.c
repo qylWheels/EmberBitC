@@ -5,6 +5,7 @@
 #include "stb_ds.h"
 
 #include <stdint.h>
+#include <stdlib.h>
 
 struct interpreter_value {
     struct type type;
@@ -43,7 +44,20 @@ struct interpreter_error interpreter_run(struct interpreter *interp) {
 }
 
 static struct interpreter_error
-interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {}
+interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {
+    struct interpreter_error err;
+    switch (top_def->type) {
+        case TOP_DEF_STMT: {
+            err = interpreter_eval_stmt(interp, &top_def->u.stmt);
+            break;
+        }
+        default: {
+            abort();
+            break;
+        }
+    }
+    return err;
+}
 
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {}
