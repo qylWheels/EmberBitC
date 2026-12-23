@@ -85,9 +85,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             /* Expression. */
             struct expr expr;
             perr = parser_parse_expr(p, &expr);
-            if (perr.kind != PARSER_ERR_OK) {
-                return perr;
-            }
+            handle_parse_err(perr);
             stmt->u.const_def.e = expr;
 
             return (struct parser_error){.kind = PARSER_ERR_OK};
