@@ -203,3 +203,15 @@ struct lexer_error lexer_peek_next_n_tokens(const struct lexer *l, uint64_t n,
 
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
+
+struct lexer_error lexer_skip_token(struct lexer *l) {
+    struct token tok;
+    return lexer_next_token(l, &tok);
+}
+
+struct lexer_error lexer_skip_n_tokens(struct lexer *l, uint64_t n) {
+    struct token *toks = malloc(sizeof(*toks) * n);
+    struct lexer_error err = lexer_next_n_tokens(l, n, toks);
+    free(toks);
+    return err;
+}
