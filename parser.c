@@ -37,7 +37,18 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {}
 
 static struct parser_error parser_parse_top_def(struct parser *p,
-                                                struct top_def *def) {}
+                                                struct top_def *def) {
+    struct stmt stmt;
+    struct parser_error perr;
+
+    perr = parser_parse_stmt(p, &stmt);
+    handle_parse_err(perr);
+
+    def->type = TOP_DEF_STMT;
+    def->u.stmt = stmt;
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
 
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt) {
