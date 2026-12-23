@@ -1,6 +1,11 @@
 #include "strpool.h"
 
-void strpool_init(struct strpool *pool) {}
+#include <stdlib.h>
+
+void strpool_init(struct strpool *pool) {
+    pool->_strs = NULL;
+    pool->_map = NULL;
+}
 
 void strpool_deinit(struct strpool *pool) {}
 
