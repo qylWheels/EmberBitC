@@ -21,6 +21,7 @@ struct _interpreter_value {
     struct type type;
     union {
         int64_t i;
+        struct _interpreter_value *arr;
     } u;
 };
 
