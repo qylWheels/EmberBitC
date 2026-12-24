@@ -145,6 +145,13 @@ struct parser_error {
 struct parser {
     struct lexer *lexer;
     struct strpool strpool;
+    struct {
+        enum token_type key; /* Operator. */
+        struct {
+            int32_t lbp; /* Left binding power. */
+            int32_t rbp; /* Right binding power. */
+        } value;         /* Binding power. */
+    } *bp_map;           /* Binding power map. */
 };
 
 /* Error reporting. */
