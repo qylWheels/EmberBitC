@@ -248,13 +248,13 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 }
 
 static struct parser_error parser_led(struct parser *p, struct expr *lhs,
-                                      enum token_type op_tok_type,
-                                      int32_t min_bp, struct expr *result) {
+                                      enum token_type op_tok_type, int32_t rbp,
+                                      struct expr *result) {
     struct expr *rhs = objpool_get(&p->exprpool);
     struct parser_error perr;
 
     /* Parse rhs. */
-    perr = parser_parse_expr(p, rhs, min_bp);
+    perr = parser_parse_expr(p, rhs, rbp);
     handle_parse_err(perr);
 
     /* Convert operator token type to infix operator enum. */
