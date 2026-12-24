@@ -195,7 +195,7 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
             do {
                 /* Peek if next token is ']'. */
                 lerr = lexer_peek_token(p->lexer, &tok);
-                if (lerr.type != PARSER_ERR_OK) {
+                if (lerr.type != LEXER_ERR_OK) {
                     arrfree(expr->u.arr_elems);
                     return (struct parser_error){.kind = PARSER_ERR_LEX,
                                                  .line = lerr.line,
