@@ -327,7 +327,7 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
         struct expr *result = objpool_get(&p->exprpool);
         perr = parser_led(p, lhs, op.type, rbp, result);
         handle_parse_err(perr);
-        *lhs = *result;
+        lhs = result;
     }
 
     *expr = *lhs;
