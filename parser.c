@@ -123,7 +123,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             /* Expression. */
             struct expr expr;
-            perr = parser_parse_expr(p, &expr);
+            perr = parser_parse_expr(p, &expr, 0);
             handle_parse_err(perr);
             stmt->u.assign.e = expr;
 
@@ -135,7 +135,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             /* Expression. */
             struct expr expr;
-            perr = parser_parse_expr(p, &expr);
+            perr = parser_parse_expr(p, &expr, 0);
             handle_parse_err(perr);
             stmt->u.print.e = expr;
 
