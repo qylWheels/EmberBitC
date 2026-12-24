@@ -12,3 +12,6 @@ print arr;
 
 arr2=[arr,3,[arr,arr,[arr,],b-a*c,],];
 print arr2;
+
+arr2=a;
+print arr2;
