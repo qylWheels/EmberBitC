@@ -53,7 +53,12 @@ int main(int argc, char *argv[]) {
     parser_init(&parser, &lexer);
 
     struct top_def *top_defs = NULL;
-    (void)parser_parse(&parser, &top_defs);
+    struct parser_error perr = parser_parse(&parser, &top_defs);
+    if (perr.kind != PARSER_ERR_OK &&
+        (perr.kind != PARSER_ERR_LEX || perr.u.lerr.type != LEXER_ERR_EOF)) {
+        parser_print_error_msg(&perr);
+        return 1;
+    }
 
     /* Interpret. */
     struct interpreter interp;
