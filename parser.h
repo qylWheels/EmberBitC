@@ -142,16 +142,17 @@ struct parser_error {
         const char *msg;
     } u;
 };
+struct _parser_binding_power {
+    int32_t lbp; /* Left binding power. */
+    int32_t rbp; /* Right binding power. */
+};
 struct parser {
     struct lexer *lexer;
     struct strpool strpool;
     struct {
-        enum token_type key; /* Operator. */
-        struct {
-            int32_t lbp; /* Left binding power. */
-            int32_t rbp; /* Right binding power. */
-        } value;         /* Binding power. */
-    } *bp_map;           /* Binding power map. */
+        enum token_type key;                /* Operator. */
+        struct _parser_binding_power value; /* Binding power. */
+    } *bp_map;                              /* Binding power map. */
 };
 
 /* Error reporting. */
