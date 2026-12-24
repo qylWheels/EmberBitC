@@ -50,6 +50,7 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(l->_keywords, "struct", ((struct _keyword_info){6, TOKEN_KW_STRUCT}));
     shput(l->_keywords, "func", ((struct _keyword_info){4, TOKEN_KW_FUNC}));
     shput(l->_keywords, "return", ((struct _keyword_info){6, TOKEN_KW_RETURN}));
+    shput(l->_keywords, "print", ((struct _keyword_info){5, TOKEN_KW_PRINT}));
     shput(l->_keywords, "static_methods",
           ((struct _keyword_info){14, TOKEN_KW_STATIC_METHODS}));
     shput(l->_keywords, "methods",
