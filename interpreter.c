@@ -40,6 +40,28 @@ interpreter_clone_value(struct _interpreter_value *value) {
     }
 }
 
+static void interpreter_print_value(struct _interpreter_value *value) {
+    switch (value->type.type) {
+        case TYPE_INT: {
+            printf("%lld", value->u.i);
+            break;
+        }
+        case TYPE_ARRAY: {
+            printf("[");
+            for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
+                interpreter_print_value(&value->u.arr[i]);
+                printf(", ");
+            }
+            printf("]");
+            break;
+        }
+        default: {
+            unreachable();
+        }
+    }
+    return;
+}
+
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs) {
     interp->_top_defs = top_defs;
@@ -94,6 +116,20 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
 
             /* Add to environment. */
             shput(interp->_root_env.env, stmt->u.assign.id, result);
+
+            break;
+        }
+        case STMT_PRINT: {
+            /* Evaluate expression. */
+            struct _interpreter_value result;
+            err = interpreter_eval_expr(interp, &stmt->u.print.e, &result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            /* Print result. */
+            interpreter_print_value(&result);
+            printf("\n");
 
             break;
         }
