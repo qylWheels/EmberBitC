@@ -208,7 +208,28 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             }
 
             result->type = (struct type){.type = TYPE_INT};
-            result->u.i = lhs_result.u.i + rhs_result.u.i;
+
+            switch (expr->u.infix.op) {
+                case INFIX_OP_ADD: {
+                    result->u.i = lhs_result.u.i + rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_SUB: {
+                    result->u.i = lhs_result.u.i - rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_MUL: {
+                    result->u.i = lhs_result.u.i * rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_DIV: {
+                    result->u.i = lhs_result.u.i / rhs_result.u.i;
+                    break;
+                }
+                default: {
+                    unreachable();
+                }
+            }
 
             break;
         }
