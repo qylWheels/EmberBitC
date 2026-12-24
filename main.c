@@ -2,11 +2,12 @@
 #include "lexer.h"
 #include "parser.h"
 
+#include "stb_ds.h"
 
 #include <stdio.h>
 
 int main(void) {
-    const char *input = "const a = 10";
+    const char *input = "const a = 10\nvar b = 20";
 
     struct lexer lexer;
     lexer_init(&lexer, input);
@@ -23,6 +24,11 @@ int main(void) {
     struct interpreter interp;
     interpreter_init(&interp, &top_defs);
     interpreter_run(&interp);
+
+    int i = shgeti(interp._root_env.env, "a");
+    printf("i = %d, a = %lld\n", i, interp._root_env.env[i].value.u.i);
+    i = shgeti(interp._root_env.env, "b");
+    printf("i = %d, b = %lld\n", i, interp._root_env.env[i].value.u.i);
 
     parser_deinit(&parser);
     lexer_deinit(&lexer);
