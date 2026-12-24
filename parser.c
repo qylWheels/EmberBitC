@@ -296,9 +296,9 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
     struct lexer_error lerr;
     struct parser_error perr;
     struct token op;
-    struct expr lhs;
+    struct expr *lhs = objpool_get(&p->exprpool);
 
-    perr = parser_nud(p, &lhs);
+    perr = parser_nud(p, lhs);
     handle_parse_err(perr);
 
     while (true) {
@@ -323,13 +323,13 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
         (void)lexer_skip_token(p->lexer);
 
         /* Extend expression. */
-        struct expr result;
-        perr = parser_led(p, &lhs, op.type, rbp, &result);
+        struct expr *result = objpool_get(&p->exprpool);
+        perr = parser_led(p, lhs, op.type, rbp, result);
         handle_parse_err(perr);
-        lhs = result;
+        *lhs = *result;
     }
 
-    *expr = lhs;
+    *expr = *lhs;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
