@@ -114,7 +114,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
                 return err;
             }
 
-            /* Add to environment. */
+            /* Add to environment, modify any existing binding. */
             shput(interp->_root_env.env, stmt->u.assign.id, result);
 
             break;
