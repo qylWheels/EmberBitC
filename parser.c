@@ -248,14 +248,40 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 }
 
 static struct parser_error parser_led(struct parser *p, struct expr *lhs,
-                                      enum token_type op, int32_t min_bp,
-                                      struct expr *result) {
+                                      enum token_type op_tok_type,
+                                      int32_t min_bp, struct expr *result) {
     struct expr *rhs = objpool_get(&p->exprpool);
     struct parser_error perr;
 
     /* Parse rhs. */
     perr = parser_parse_expr(p, rhs, min_bp);
     handle_parse_err(perr);
+
+    /* Convert operator token type to infix operator enum. */
+    enum infix_op op;
+    switch (op_tok_type) {
+        case TOKEN_SB_ADD: {
+            op = INFIX_OP_ADD;
+            break;
+        }
+        case TOKEN_SB_SUB: {
+            op = INFIX_OP_SUB;
+            break;
+        }
+        case TOKEN_SB_MUL: {
+            op = INFIX_OP_MUL;
+            break;
+        }
+        case TOKEN_SB_DIV: {
+            op = INFIX_OP_DIV;
+            break;
+        }
+        default: {
+            return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                         // TODO: set line and col.
+                                         .u.msg = "expected valid operator"};
+        }
+    }
 
     result->kind = EXPR_BINARY;
     result->u.infix.op = op;
