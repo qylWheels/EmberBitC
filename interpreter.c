@@ -110,8 +110,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
     struct interpreter_error err;
     switch (expr->kind) {
         case EXPR_INT_LIT: {
-            result->type =
-                (struct type){.type = TYPE_TRIVIAL, .u.trivial = "int"};
+            result->type = (struct type){.type = TYPE_INT};
             result->u.i = expr->u.i;
             break;
         }
