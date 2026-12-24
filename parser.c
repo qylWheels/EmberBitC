@@ -127,7 +127,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             handle_parse_err(perr);
             stmt->u.assign.e = expr;
 
-            return (struct parser_error){.kind = PARSER_ERR_OK};
+            break;
         }
         case TOKEN_KW_PRINT: {
             stmt->kind = STMT_PRINT;
@@ -139,7 +139,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             handle_parse_err(perr);
             stmt->u.print.e = expr;
 
-            return (struct parser_error){.kind = PARSER_ERR_OK};
+            break;
         }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
@@ -148,10 +148,22 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                                          .u.msg = "expected statement"};
         }
     }
+
+    /* Semicolon. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_SB_SEMICOLON) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg =
+                                         "expected semicolon after statement"};
+    }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
-static struct parser_error parser_parse_expr(struct parser *p,
-                                             struct expr *expr) {
+static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
     struct lexer_error lerr;
     struct parser_error perr;
     struct token tok;
