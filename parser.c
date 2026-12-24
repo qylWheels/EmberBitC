@@ -269,22 +269,22 @@ static struct parser_error
 parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
     struct lexer_error lerr;
     struct parser_error perr;
-    struct token tok;
+    struct token op;
     struct expr lhs;
 
     perr = parser_nud(p, &lhs);
     handle_parse_err(perr);
 
     while (true) {
-        /* Peek if next token is a symbol. */
-        lerr = lexer_peek_token(p->lexer, &tok);
+        /* Peek if next token is a registered operator. */
+        lerr = lexer_peek_token(p->lexer, &op);
         handle_lex_err(lerr);
-        if (tok.type < TOKEN_SB_BEGIN || tok.type >= TOKEN_SB_END) {
+        if (!hmgetp_null(p->bp_map, op.type)) {
             break;
         }
 
         /* Get binding power. */
-        struct _parser_binding_power bp = hmgetp(p->bp_map, tok.type)->value;
+        struct _parser_binding_power bp = hmgetp(p->bp_map, op.type)->value;
         int32_t lbp = bp.lbp;
         int32_t rbp = bp.rbp;
 
@@ -298,7 +298,7 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
 
         /* Extend expression. */
         struct expr result;
-        perr = parser_led(p, &lhs, tok.type, rbp, &result);
+        perr = parser_led(p, &lhs, op.type, rbp, &result);
         handle_parse_err(perr);
         lhs = result;
     }
