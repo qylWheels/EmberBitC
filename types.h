@@ -3,6 +3,7 @@
 
 enum type_kind {
     TYPE_TRIVIAL,
+    TYPE_ARRAY,
 };
 struct type {
     enum type_kind type;
