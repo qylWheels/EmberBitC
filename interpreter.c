@@ -184,6 +184,34 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             break;
         }
+        case EXPR_BINARY: {
+            /* Evaluate lhs. */
+            struct _interpreter_value lhs_result;
+            err = interpreter_eval_expr(interp, expr->u.infix.lhs, &lhs_result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            /* Evaluate rhs. */
+            struct _interpreter_value rhs_result;
+            err = interpreter_eval_expr(interp, expr->u.infix.rhs, &rhs_result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            /* Lhs and rhs must both have int type. */
+            if (lhs_result.type.type != TYPE_INT ||
+                rhs_result.type.type != TYPE_INT) {
+                return (struct interpreter_error){
+                    .kind = INTERPRETER_ERR_TYPE,
+                    .u.msg = "lhs and rhs must both have int type"};
+            }
+
+            result->type = (struct type){.type = TYPE_INT};
+            result->u.i = lhs_result.u.i + rhs_result.u.i;
+
+            break;
+        }
         default: {
             abort();
             break;
