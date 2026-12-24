@@ -53,13 +53,13 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     /* Initialize binding power map. */
     p->bp_map = NULL;
     shput(p->bp_map, TOKEN_SB_ADD,
-          ((struct _parser_binding_power){.lbp = 500, .rbp = 500}));
+          ((struct _parser_binding_power){.lbp = 500, .rbp = 501}));
     shput(p->bp_map, TOKEN_SB_SUB,
-          ((struct _parser_binding_power){.lbp = 500, .rbp = 500}));
+          ((struct _parser_binding_power){.lbp = 500, .rbp = 501}));
     shput(p->bp_map, TOKEN_SB_MUL,
-          ((struct _parser_binding_power){.lbp = 510, .rbp = 510}));
+          ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
     shput(p->bp_map, TOKEN_SB_DIV,
-          ((struct _parser_binding_power){.lbp = 510, .rbp = 510}));
+          ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
