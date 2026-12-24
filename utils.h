@@ -1,6 +1,7 @@
 #ifndef _EMBERBIT_UTILS_H_
 #define _EMBERBIT_UTILS_H_
 
+#include <stdio.h>
 #include <stdlib.h>
 
 /* Rust-like macros. */
