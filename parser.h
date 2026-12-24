@@ -57,7 +57,7 @@ struct expr {
         } prefix;
         struct {
             enum infix_op op;
-            struct expr *lhs, *rhs;
+            struct expr lhs, rhs;
         } infix;
         struct {
             enum suffix_op op;

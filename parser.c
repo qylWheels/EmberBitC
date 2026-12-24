@@ -12,7 +12,7 @@ static struct parser_error parser_parse_top_def(struct parser *p,
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
 static struct parser_error parser_parse_expr(struct parser *p,
-                                             struct expr *expr);
+                                             struct expr *expr, int32_t min_bp);
 static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type);
 
@@ -208,7 +208,7 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 
                 /* Element. */
                 struct expr elem;
-                perr = parser_parse_expr(p, &elem);
+                perr = parser_parse_expr(p, &elem, 0);
                 if (perr.kind != PARSER_ERR_OK) {
                     arrfree(expr->u.arr_elems);
                     return perr;
@@ -243,6 +243,66 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
                                          .u.msg = "expected expression"};
         }
     }
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_led(struct parser *p, struct expr *lhs,
+                                      enum token_type op, int32_t min_bp,
+                                      struct expr *result) {
+    struct expr rhs;
+    struct parser_error perr;
+
+    /* Parse rhs. */
+    perr = parser_parse_expr(p, &rhs, min_bp);
+    handle_parse_err(perr);
+
+    result->kind = EXPR_BINARY;
+    result->u.infix.op = op;
+    result->u.infix.lhs = *lhs;
+    result->u.infix.rhs = rhs;
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error
+parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
+    struct lexer_error lerr;
+    struct parser_error perr;
+    struct token tok;
+    struct expr lhs;
+
+    perr = parser_nud(p, &lhs);
+    handle_parse_err(perr);
+
+    while (true) {
+        /* Peek if next token is a symbol. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        handle_lex_err(lerr);
+        if (tok.type < TOKEN_SB_BEGIN || tok.type >= TOKEN_SB_END) {
+            break;
+        }
+
+        /* Get binding power. */
+        struct _parser_binding_power bp = shgetp(p->bp_map, tok.type)->value;
+        int32_t lbp = bp.lbp;
+        int32_t rbp = bp.rbp;
+
+        /* If binding power is less than minimum binding power, which means this
+           operator is not able to extend the expression. */
+        if (lbp < min_bp) {
+            break;
+        }
+
+        (void)lexer_skip_token(p->lexer);
+
+        /* Extend expression. */
+        struct expr result;
+        perr = parser_led(p, &lhs, tok.type, rbp, &result);
+        handle_parse_err(perr);
+        lhs = result;
+    }
+
+    *expr = lhs;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
