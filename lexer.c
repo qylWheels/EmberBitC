@@ -194,6 +194,16 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
             continue;
         }
 
+        /* End of file */
+        if (*p == '\0') {
+            tok->type = TOKEN_EOF;
+            tok->start = p;
+            tok->end = p;
+            tok->line = line;
+            tok->col = col;
+            return (struct lexer_error){.type = LEXER_ERR_EOF};
+        }
+
         return (struct lexer_error){.type = LEXER_ERR_INVALID_TOKEN,
                                     .line = line,
                                     .col = col,
