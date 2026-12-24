@@ -49,6 +49,18 @@ void parser_print_error_msg(struct parser_error *err) {
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     strpool_init(&p->strpool);
+
+    /* Initialize binding power map. */
+    p->bp_map = NULL;
+    shput(p->bp_map, TOKEN_SB_ADD,
+          ((struct _parser_binding_power){.lbp = 500, .rbp = 500}));
+    shput(p->bp_map, TOKEN_SB_SUB,
+          ((struct _parser_binding_power){.lbp = 500, .rbp = 500}));
+    shput(p->bp_map, TOKEN_SB_MUL,
+          ((struct _parser_binding_power){.lbp = 510, .rbp = 510}));
+    shput(p->bp_map, TOKEN_SB_DIV,
+          ((struct _parser_binding_power){.lbp = 510, .rbp = 510}));
+
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
@@ -227,6 +239,7 @@ static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type) {}
 
 struct parser_error parser_deinit(struct parser *p) {
+    shfree(p->bp_map);
     strpool_deinit(&p->strpool);
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
