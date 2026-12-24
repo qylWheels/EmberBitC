@@ -8,12 +8,14 @@
 enum interpreter_error_kind {
     INTERPRETER_ERR_OK,
     INTERPRETER_ERR_TYPE,
+    INTERPRETER_ERR_UNBOUNDED,
 };
 
 struct interpreter_error {
     enum interpreter_error_kind kind;
     union {
         const char *msg;
+        const char *unbounded_id;
     } u;
 };
 

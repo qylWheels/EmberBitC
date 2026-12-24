@@ -114,6 +114,22 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             result->u.i = expr->u.i;
             break;
         }
+        case EXPR_ID: {
+            /* Look up identifier in environment. */
+            int i = shgeti(interp->_root_env.env, expr->u.id);
+            if (i == -1) {
+                return (struct interpreter_error){.kind =
+                                                      INTERPRETER_ERR_UNBOUNDED,
+                                                  .u.unbounded_id = expr->u.id};
+            }
+            struct _interpreter_value *id_result =
+                &interp->_root_env.env[i].value;
+
+            /* Clone value. */
+            *result = interpreter_clone_value(id_result);
+
+            break;
+        }
         case EXPR_ARRAY: {
             result->type = (struct type){.type = TYPE_ARRAY};
             result->u.arr = NULL;
