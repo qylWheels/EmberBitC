@@ -1,6 +1,7 @@
 #include "parser.h"
 #include "lexer.h"
 #include "strpool.h"
+#include "utils.h"
 
 #include "stb_ds.h"
 
@@ -37,13 +38,15 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {
     struct parser_error perr;
 
-    struct top_def top_def;
-    perr = parser_parse_top_def(p, &top_def);
-    handle_parse_err(perr);
+    do {
+        struct top_def top_def;
+        perr = parser_parse_top_def(p, &top_def);
+        handle_parse_err(perr);
+        arrput(*top_defs, top_def);
+    } while (perr.kind == PARSER_ERR_OK);
 
-    arrput(*top_defs, top_def);
-
-    return (struct parser_error){.kind = PARSER_ERR_OK};
+    /* End of file should be handled in do-while loop. */
+    unreachable();
 }
 
 static struct parser_error parser_parse_top_def(struct parser *p,
