@@ -10,6 +10,7 @@
 enum expr_kind {
     EXPR_INT_LIT,
     EXPR_ID,
+    EXPR_ARRAY,
     EXPR_UNARY,
     EXPR_BINARY,
     EXPR_CALL,
@@ -49,6 +50,7 @@ struct expr {
     union {
         int64_t i;
         const char *id;
+        struct expr *arr_elems;
         struct {
             enum prefix_op op;
             struct expr *e;
