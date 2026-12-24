@@ -2,13 +2,12 @@
 #define _EMBERBIT_TYPES_H_
 
 enum type_kind {
-    TYPE_TRIVIAL,
+    TYPE_INT,
     TYPE_ARRAY,
 };
 struct type {
     enum type_kind type;
     union {
-        const char *trivial;
     } u;
 };
 
