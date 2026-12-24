@@ -27,9 +27,10 @@ interpreter_clone_value(struct _interpreter_value *value) {
         case TYPE_ARRAY: {
             struct _interpreter_value cloned_value;
             cloned_value.type = value->type;
+            cloned_value.u.arr = NULL;
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
-                cloned_value.u.arr[i] =
-                    interpreter_clone_value(&value->u.arr[i]);
+                arrput(cloned_value.u.arr,
+                       interpreter_clone_value(&value->u.arr[i]));
             }
             return cloned_value;
         }
