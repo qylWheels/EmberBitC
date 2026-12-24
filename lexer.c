@@ -1,4 +1,6 @@
 #include "lexer.h"
+#include "strpool.h"
+#include "utils.h"
 
 #define STB_DS_IMPLEMENTATION
 #include "stb_ds.h"
@@ -9,6 +11,29 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+void lexer_print_error_msg(struct lexer_error *err) {
+    struct strpool pool;
+    strpool_init(&pool);
+
+    switch (err->type) {
+        case LEXER_ERR_EOF:
+            fprintf(stderr, "Lexer error in line %d, col %d: EOF", err->line,
+                    err->col);
+            break;
+        case LEXER_ERR_INVALID_TOKEN:
+            fprintf(stderr, "Lexer error in line %d, col %d: invalid token %s",
+                    err->line, err->col,
+                    strpool_get(&pool, err->start, err->end));
+            break;
+        case LEXER_ERR_OK:
+            break; /* No Error. */
+        default:
+            unreachable();
+    };
+
+    strpool_deinit(&pool);
+}
 
 struct lexer_error lexer_init(struct lexer *l, const char *src) {
     /* Initialize lexer states. */

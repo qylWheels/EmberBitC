@@ -98,6 +98,9 @@ struct lexer {
     const char *_curr;
 };
 
+/* Error reporting. */
+void lexer_print_error_msg(struct lexer_error *err);
+
 struct lexer_error lexer_init(struct lexer *l, const char *src);
 struct lexer_error lexer_deinit(struct lexer *l);
 struct lexer_error lexer_next_token(struct lexer *l, struct token *tok);
