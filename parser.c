@@ -29,6 +29,23 @@ static struct parser_error parser_parse_type(struct parser *p,
         return perr;                                                           \
     }
 
+void parser_print_error_msg(struct parser_error *err) {
+    switch (err->kind) {
+        case PARSER_ERR_LEX:
+            lexer_print_error_msg(&err->u.lerr);
+            break;
+        case PARSER_ERR_SYNTAX:
+            fprintf(stderr,
+                    "Parser error in line %d, col %d: invalid syntax (%s)",
+                    err->line, err->col, err->u.msg);
+            break;
+        case PARSER_ERR_OK:
+            break; /* No Error. */
+        default:
+            unreachable();
+    };
+}
+
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     strpool_init(&p->strpool);
