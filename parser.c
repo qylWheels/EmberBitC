@@ -284,7 +284,7 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
         }
 
         /* Get binding power. */
-        struct _parser_binding_power bp = shgetp(p->bp_map, tok.type)->value;
+        struct _parser_binding_power bp = hmgetp(p->bp_map, tok.type)->value;
         int32_t lbp = bp.lbp;
         int32_t rbp = bp.rbp;
 
@@ -312,7 +312,7 @@ static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type) {}
 
 struct parser_error parser_deinit(struct parser *p) {
-    shfree(p->bp_map);
+    hmfree(p->bp_map);
     objpool_deinit(&p->exprpool);
     strpool_deinit(&p->strpool);
     return (struct parser_error){.kind = PARSER_ERR_OK};
