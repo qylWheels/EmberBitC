@@ -3,15 +3,11 @@
 
 enum type_kind {
     TYPE_TRIVIAL,
-    TYPE_CONST_PTR,
-    TYPE_VAR_PTR,
 };
 struct type {
     enum type_kind type;
     union {
         const char *trivial;
-        struct type *const_ptr;
-        struct type *var_ptr;
     } u;
 };
 
