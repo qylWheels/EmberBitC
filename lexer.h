@@ -47,6 +47,9 @@ enum token_type {
 
     /* Identifiers */
     TOKEN_ID,
+
+    /* End of file */
+    TOKEN_EOF,
 };
 struct token {
     enum token_type type;
