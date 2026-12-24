@@ -117,6 +117,18 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             return (struct parser_error){.kind = PARSER_ERR_OK};
         }
+        case TOKEN_KW_PRINT: {
+            stmt->kind = STMT_PRINT;
+            (void)lexer_skip_token(p->lexer);
+
+            /* Expression. */
+            struct expr expr;
+            perr = parser_parse_expr(p, &expr);
+            handle_parse_err(perr);
+            stmt->u.print.e = expr;
+
+            return (struct parser_error){.kind = PARSER_ERR_OK};
+        }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
                                          .line = tok.line,

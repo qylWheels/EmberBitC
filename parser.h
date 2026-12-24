@@ -69,6 +69,7 @@ struct expr {
 enum stmt_kind {
     STMT_ASSIGN,
     STMT_EXPR,
+    STMT_PRINT,
 };
 struct stmt {
     enum stmt_kind kind;
@@ -80,6 +81,9 @@ struct stmt {
         struct {
             struct expr e;
         } expr;
+        struct {
+            struct expr e;
+        } print;
     } u;
 };
 
