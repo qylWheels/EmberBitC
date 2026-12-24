@@ -91,6 +91,23 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             result->u.i = expr->u.i;
             break;
         }
+        case EXPR_ARRAY: {
+            result->type = (struct type){.type = TYPE_ARRAY};
+            result->u.arr = NULL;
+
+            /* Evaluate array elements. */
+            for (uint64_t i = 0; i < arrlenu(expr->u.arr_elems); i++) {
+                struct _interpreter_value result;
+                err = interpreter_eval_expr(interp, &expr->u.arr_elems[i],
+                                            &result);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
+                }
+                arrput(result.u.arr, result);
+            }
+
+            break;
+        }
         default: {
             abort();
             break;
