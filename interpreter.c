@@ -97,13 +97,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             /* Evaluate array elements. */
             for (uint64_t i = 0; i < arrlenu(expr->u.arr_elems); i++) {
-                struct _interpreter_value result;
+                struct _interpreter_value elem_result;
                 err = interpreter_eval_expr(interp, &expr->u.arr_elems[i],
-                                            &result);
+                                            &elem_result);
                 if (err.kind != INTERPRETER_ERR_OK) {
                     return err;
                 }
-                arrput(result.u.arr, result);
+                arrput(result->u.arr, elem_result);
             }
 
             break;
