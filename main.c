@@ -54,8 +54,6 @@ int main(int argc, char *argv[]) {
 
     struct top_def *top_defs = NULL;
     (void)parser_parse(&parser, &top_defs);
-    printf("kw=const, id=%s, e=%lld\n", top_defs[0].u.stmt.u.const_def.id,
-           top_defs[0].u.stmt.u.const_def.e.u.i);
 
     /* Interpret. */
     struct interpreter interp;
@@ -66,6 +64,8 @@ int main(int argc, char *argv[]) {
     printf("i = %d, a = %lld\n", i, interp._root_env.env[i].value.u.i);
     i = shgeti(interp._root_env.env, "b");
     printf("i = %d, b = %lld\n", i, interp._root_env.env[i].value.u.i);
+    i = shgeti(interp._root_env.env, "c");
+    printf("i = %d, c = %lld\n", i, interp._root_env.env[i].value.u.i);
 
     parser_deinit(&parser);
     lexer_deinit(&lexer);
