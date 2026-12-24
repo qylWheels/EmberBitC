@@ -2,6 +2,7 @@
 #define _EMBERBIT_PARSER_H_
 
 #include "lexer.h"
+#include "objpool.h"
 #include "strpool.h"
 #include "types.h"
 
@@ -149,6 +150,7 @@ struct _parser_binding_power {
 struct parser {
     struct lexer *lexer;
     struct strpool strpool;
+    struct objpool exprpool;
     struct {
         enum token_type key;                /* Operator. */
         struct _parser_binding_power value; /* Binding power. */

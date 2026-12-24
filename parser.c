@@ -49,6 +49,7 @@ void parser_print_error_msg(struct parser_error *err) {
 struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     p->lexer = lexer;
     strpool_init(&p->strpool);
+    objpool_init(&p->exprpool, sizeof(struct expr));
 
     /* Initialize binding power map. */
     p->bp_map = NULL;
@@ -312,6 +313,7 @@ static struct parser_error parser_parse_type(struct parser *p,
 
 struct parser_error parser_deinit(struct parser *p) {
     shfree(p->bp_map);
+    objpool_deinit(&p->exprpool);
     strpool_deinit(&p->strpool);
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
