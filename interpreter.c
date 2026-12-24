@@ -213,7 +213,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         default: {
-            abort();
+            unreachable("unknown expr kind: %d", expr->kind);
             break;
         }
     }
