@@ -309,19 +309,19 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
             break;
         }
 
-        /* Skip operator token. */
-        (void)lexer_skip_token(p->lexer);
-
         /* Get binding power. */
         struct _parser_binding_power bp = hmgetp(p->bp_map, op.type)->value;
         int32_t lbp = bp.lbp;
         int32_t rbp = bp.rbp;
 
         /* If binding power is less than minimum binding power, which means this
-           operator is not able to extend the expression. */
+        operator is not able to extend the expression. */
         if (lbp < min_bp) {
             break;
         }
+
+        /* Skip operator token. */
+        (void)lexer_skip_token(p->lexer);
 
         /* Extend expression. */
         struct expr *result = objpool_get(&p->exprpool);
