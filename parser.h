@@ -65,24 +65,12 @@ struct expr {
 };
 
 enum stmt_kind {
-    STMT_CONST_DEF,
-    STMT_VAR_DEF,
     STMT_ASSIGN,
     STMT_EXPR,
 };
 struct stmt {
     enum stmt_kind kind;
     union {
-        struct {
-            const char *id;
-            struct type *type; /* Nullable. */
-            struct expr e;
-        } const_def;
-        struct {
-            const char *id;
-            struct type *type; /* Nullable. */
-            struct expr e;
-        } var_def;
         struct {
             const char *id;
             struct expr e;

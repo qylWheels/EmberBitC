@@ -73,39 +73,13 @@ static struct parser_error parser_parse_stmt(struct parser *p,
     handle_lex_err(lerr);
 
     switch (tok.type) {
-        case TOKEN_KW_CONST:
-        case TOKEN_KW_VAR: {
-            bool is_const = tok.type == TOKEN_KW_CONST;
-
-            stmt->kind = is_const ? STMT_CONST_DEF : STMT_VAR_DEF;
-
-            /* "const"/"var" keyword. */
-            (void)lexer_skip_token(p->lexer);
+        case TOKEN_ID: {
+            stmt->kind = STMT_ASSIGN;
 
             /* Identifier. */
-            lerr = lexer_next_token(p->lexer, &tok);
-            handle_lex_err(lerr);
-            if (tok.type != TOKEN_ID) {
-                return (struct parser_error){
-                    .kind = PARSER_ERR_SYNTAX,
-                    .line = tok.line,
-                    .col = tok.col,
-                    .u.msg = "expected identifier in const definition"};
-            }
-            if (is_const) {
-                stmt->u.const_def.id =
-                    strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
-            } else {
-                stmt->u.var_def.id =
-                    strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
-            }
-
-            /* We won't parse type now. */
-            if (is_const) {
-                stmt->u.const_def.type = NULL;
-            } else {
-                stmt->u.var_def.type = NULL;
-            }
+            stmt->u.assign.id =
+                strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+            (void)lexer_skip_token(p->lexer);
 
             /* "=" */
             lerr = lexer_next_token(p->lexer, &tok);
@@ -122,11 +96,7 @@ static struct parser_error parser_parse_stmt(struct parser *p,
             struct expr expr;
             perr = parser_parse_expr(p, &expr);
             handle_parse_err(perr);
-            if (is_const) {
-                stmt->u.const_def.e = expr;
-            } else {
-                stmt->u.var_def.e = expr;
-            }
+            stmt->u.assign.e = expr;
 
             return (struct parser_error){.kind = PARSER_ERR_OK};
         }
