@@ -65,20 +65,6 @@ int main(int argc, char *argv[]) {
     interpreter_init(&interp, &top_defs);
     interpreter_run(&interp);
 
-    int i = shgeti(interp._root_env.env, "a");
-    printf("i = %d, a = %lld\n", i, interp._root_env.env[i].value.u.i);
-    i = shgeti(interp._root_env.env, "b");
-    printf("i = %d, b = %lld\n", i, interp._root_env.env[i].value.u.i);
-    i = shgeti(interp._root_env.env, "c");
-    printf("i = %d, c = %lld\n", i, interp._root_env.env[i].value.u.i);
-    i = shgeti(interp._root_env.env, "arr");
-    printf("i = %d, arr = %p\n", i, interp._root_env.env[i].value.u.arr);
-    for (uint64_t j = 0; j < arrlenu(interp._root_env.env[i].value.u.arr);
-         j++) {
-        printf("arr[%llu] = %lld\n", j,
-               interp._root_env.env[i].value.u.arr[j].u.i);
-    }
-
     parser_deinit(&parser);
     lexer_deinit(&lexer);
 
