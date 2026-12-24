@@ -10,5 +10,5 @@ print c
 arr=[6,55,36,]
 print arr
 
-arr2=[arr,3,]
+arr2=[arr,3,[arr,arr,[arr,],],]
 print arr2
