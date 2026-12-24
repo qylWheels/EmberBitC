@@ -5,9 +5,7 @@
 
 enum token_type {
     /* Keywords */
-    TOKEN_KW_VAR = 0,
-    TOKEN_KW_CONST,
-    TOKEN_KW_IF,
+    TOKEN_KW_IF = 0,
     TOKEN_KW_ELSE,
     TOKEN_KW_WHILE,
     TOKEN_KW_STRUCT,
