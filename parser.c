@@ -250,16 +250,16 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                                       enum token_type op, int32_t min_bp,
                                       struct expr *result) {
-    struct expr rhs;
+    struct expr *rhs = objpool_get(&p->exprpool);
     struct parser_error perr;
 
     /* Parse rhs. */
-    perr = parser_parse_expr(p, &rhs, min_bp);
+    perr = parser_parse_expr(p, rhs, min_bp);
     handle_parse_err(perr);
 
     result->kind = EXPR_BINARY;
     result->u.infix.op = op;
-    result->u.infix.lhs = *lhs;
+    result->u.infix.lhs = lhs;
     result->u.infix.rhs = rhs;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
