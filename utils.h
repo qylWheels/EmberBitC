@@ -20,5 +20,10 @@
         fprintf(stderr, "unreachable: " fmt, ##__VA_ARGS__);                   \
         abort();                                                               \
     }
+#define panic(fmt, ...)                                                        \
+    {                                                                          \
+        fprintf(stderr, "panic: " fmt, ##__VA_ARGS__);                         \
+        abort();                                                               \
+    }
 
 #endif /* _EMBERBIT_UTILS_H_ */
