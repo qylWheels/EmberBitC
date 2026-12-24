@@ -7,8 +7,8 @@ print b;
 c=114514;
 print c;
 
-arr=[6,55,36,];
+arr=[6,55,36,c/2,];
 print arr;
 
-arr2=[arr,3,[arr,arr,[arr,],],];
+arr2=[arr,3,[arr,arr,[arr,],b-a*c,],];
 print arr2;
