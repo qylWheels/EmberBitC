@@ -67,6 +67,7 @@ struct token {
 enum lexer_error_type {
     LEXER_ERR_OK = 0,
     LEXER_ERR_INVALID_TOKEN,
+    LEXER_ERR_EOF,
 };
 struct lexer_error {
     enum lexer_error_type type;
