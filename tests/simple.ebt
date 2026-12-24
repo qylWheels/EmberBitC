@@ -1,14 +1,14 @@
-a=1
-print a
+a=1;
+print a;
 
-b=2
-print b
+b=2;
+print b;
 
-c=114514
-print c
+c=114514;
+print c;
 
-arr=[6,55,36,]
-print arr
+arr=[6,55,36,];
+print arr;
 
-arr2=[arr,3,[arr,arr,[arr,],],]
-print arr2
+arr2=[arr,3,[arr,arr,[arr,],],];
+print arr2;
