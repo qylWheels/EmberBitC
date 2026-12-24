@@ -1,6 +1,7 @@
 #include "interpreter.h"
 #include "parser.h"
 #include "types.h"
+#include "utils.h"
 
 #include "stb_ds.h"
 
@@ -14,6 +15,29 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt);
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_value *result);
+
+/* Clone. */
+static struct _interpreter_value
+interpreter_clone_value(struct _interpreter_value *value) {
+    switch (value->type.type) {
+        case TYPE_INT: {
+            return (struct _interpreter_value){.type = value->type,
+                                               .u = value->u};
+        }
+        case TYPE_ARRAY: {
+            struct _interpreter_value cloned_value;
+            cloned_value.type = value->type;
+            for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
+                cloned_value.u.arr[i] =
+                    interpreter_clone_value(&value->u.arr[i]);
+            }
+            return cloned_value;
+        }
+        default: {
+            unreachable();
+        }
+    }
+}
 
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs) {
