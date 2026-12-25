@@ -469,6 +469,8 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
     struct parser_error perr;
 
     expr->kind = EXPR_FUNC;
+    expr->u.func.params = NULL;
+    expr->u.func.stmts = NULL;
 
     /* Eat 'func' keyword. */
     lerr = lexer_next_token(p->lexer, &tok);
@@ -492,7 +494,6 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
     }
 
     /* Parse argument ids. */
-    expr->u.func.params = NULL;
     while (true) {
         /* Check if next token is ')', if so, eat it and break. */
         lerr = lexer_peek_token(p->lexer, &tok);
