@@ -72,6 +72,7 @@ struct expr {
             struct expr *e;
             union {
                 struct expr *index;
+                struct expr *args;
             } u;
         } suffix;
     } u;

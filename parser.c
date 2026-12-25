@@ -75,6 +75,8 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
           ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
     hmput(p->bp_map, TOKEN_SB_LEFT_SQUARE_BRACKET,
           ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
+    hmput(p->bp_map, TOKEN_SB_LEFT_PAREN,
+          ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
@@ -350,6 +352,59 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                     .line = tok.line,
                     .col = tok.col,
                     .u.msg = "expected ']' in array index expression"};
+            }
+
+            break;
+        }
+        case TOKEN_SB_LEFT_PAREN: {
+            result->kind = EXPR_SUFFIX;
+            result->u.suffix.op = SUFFIX_OP_CALL;
+            result->u.suffix.e = lhs;
+            result->u.suffix.u.args = NULL;
+
+            /* Parse arguments. */
+            while (true) {
+                /* Check if next token is ')'. */
+                struct lexer_error lerr;
+                struct token tok;
+                lerr = lexer_next_token(p->lexer, &tok);
+                if (lerr.type != LEXER_ERR_OK) {
+                    arrfree(result->u.suffix.u.args);
+                    return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                                 .line = tok.line,
+                                                 .col = tok.col,
+                                                 .u.lerr = lerr};
+                }
+                if (tok.type == TOKEN_SB_RIGHT_PAREN) {
+                    break;
+                }
+
+                /* Parse argument. */
+                struct expr arg;
+                perr = parser_parse_expr(p, &arg, 0);
+                if (perr.kind != PARSER_ERR_OK) {
+                    arrfree(result->u.suffix.u.args);
+                    return perr;
+                }
+                arrput(result->u.suffix.u.args, arg);
+
+                /* Eat ',' token. */
+                lerr = lexer_next_token(p->lexer, &tok);
+                if (lerr.type != LEXER_ERR_OK) {
+                    arrfree(result->u.suffix.u.args);
+                    return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                                 .line = tok.line,
+                                                 .col = tok.col,
+                                                 .u.lerr = lerr};
+                }
+                if (tok.type != TOKEN_SB_COMMA) {
+                    arrfree(result->u.suffix.u.args);
+                    return (struct parser_error){
+                        .kind = PARSER_ERR_SYNTAX,
+                        .line = tok.line,
+                        .col = tok.col,
+                        .u.msg = "expected ',' in function call expression"};
+                }
             }
 
             break;
