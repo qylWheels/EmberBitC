@@ -161,9 +161,9 @@ struct parser {
 void parser_print_error_msg(struct parser_error *err);
 
 struct parser_error parser_init(struct parser *p, struct lexer *lexer);
+struct parser_error parser_deinit(struct parser *p);
 /* *top_defs must be NULL and we will use stb_array to store the parsed top
  * definitions in it. */
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs);
-struct parser_error parser_deinit(struct parser *p);
 
 #endif /* _EMBERBIT_PARSER_H_ */

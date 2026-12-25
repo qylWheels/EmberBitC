@@ -65,6 +65,13 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
+struct parser_error parser_deinit(struct parser *p) {
+    hmfree(p->bp_map);
+    objpool_deinit(&p->exprpool);
+    strpool_deinit(&p->strpool);
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
 struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {
     struct parser_error perr;
 
@@ -337,10 +344,3 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
 
 static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type) {}
-
-struct parser_error parser_deinit(struct parser *p) {
-    hmfree(p->bp_map);
-    objpool_deinit(&p->exprpool);
-    strpool_deinit(&p->strpool);
-    return (struct parser_error){.kind = PARSER_ERR_OK};
-}
