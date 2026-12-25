@@ -299,12 +299,7 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                                       enum token_type op_tok_type, int32_t rbp,
                                       struct expr *result) {
-    struct expr *rhs = objpool_get(&p->exprpool);
     struct parser_error perr;
-
-    /* Parse rhs. */
-    perr = parser_parse_expr(p, rhs, rbp);
-    handle_parse_err(perr);
 
     /* Convert operator token type to infix operator enum. */
     enum infix_op op;
@@ -313,6 +308,11 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
         case TOKEN_SB_SUB:
         case TOKEN_SB_MUL:
         case TOKEN_SB_DIV: {
+            /* Parse rhs. */
+            struct expr *rhs = objpool_get(&p->exprpool);
+            perr = parser_parse_expr(p, rhs, rbp);
+            handle_parse_err(perr);
+
             op = op_tok_type == TOKEN_SB_ADD   ? INFIX_OP_ADD
                  : op_tok_type == TOKEN_SB_SUB ? INFIX_OP_SUB
                  : op_tok_type == TOKEN_SB_MUL ? INFIX_OP_MUL
@@ -329,10 +329,15 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
             break;
         }
         case TOKEN_SB_LEFT_SQUARE_BRACKET: {
+            /* Parse index. */
+            struct expr *index = objpool_get(&p->exprpool);
+            perr = parser_parse_expr(p, index, rbp);
+            handle_parse_err(perr);
+
             result->kind = EXPR_SUFFIX;
             result->u.suffix.op = SUFFIX_OP_INDEX;
             result->u.suffix.e = lhs;
-            result->u.suffix.u.index = rhs;
+            result->u.suffix.u.index = index;
 
             /* Eat ']' token. */
             struct token tok;
