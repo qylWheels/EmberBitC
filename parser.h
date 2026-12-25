@@ -81,6 +81,7 @@ enum stmt_kind {
     STMT_ASSIGN,
     STMT_EXPR,
     STMT_PRINT,
+    STMT_RETURN,
 };
 struct stmt {
     enum stmt_kind kind;
