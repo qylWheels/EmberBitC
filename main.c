@@ -62,8 +62,17 @@ int main(int argc, char *argv[]) {
 
     /* Interpret. */
     struct interpreter interp;
-    interpreter_init(&interp, &top_defs);
-    interpreter_run(&interp);
+    struct interpreter_error ierr;
+    ierr = interpreter_init(&interp, &top_defs);
+    if (ierr.kind != INTERPRETER_ERR_OK) {
+        interpreter_print_error_msg(&ierr);
+        return 1;
+    }
+    ierr = interpreter_run(&interp);
+    if (ierr.kind != INTERPRETER_ERR_OK) {
+        interpreter_print_error_msg(&ierr);
+        return 1;
+    }
 
     parser_deinit(&parser);
     lexer_deinit(&lexer);
