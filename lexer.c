@@ -101,6 +101,22 @@ struct lexer_error lexer_deinit(struct lexer *l) {
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
 
+struct lexer_error lexer_snapshot_take(struct lexer *l,
+                                       struct lexer_snapshot *snapshot) {
+    snapshot->line = l->line;
+    snapshot->col = l->col;
+    snapshot->_curr = l->_curr;
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
+
+struct lexer_error
+lexer_snapshot_restore(struct lexer *l, const struct lexer_snapshot *snapshot) {
+    l->line = snapshot->line;
+    l->col = snapshot->col;
+    l->_curr = snapshot->_curr;
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
+
 struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
     return lexer_next_n_tokens(l, 1, tok);
 }

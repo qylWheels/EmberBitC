@@ -79,10 +79,13 @@ struct _keyword_info {
     size_t _len;
     enum token_type _type;
 };
-
 struct _symbol_info {
     size_t _len;
     enum token_type _type;
+};
+struct lexer_snapshot {
+    uint64_t line, col;
+    const char *_curr;
 };
 struct lexer {
     struct {
@@ -104,6 +107,10 @@ void lexer_print_error_msg(struct lexer_error *err);
 
 struct lexer_error lexer_init(struct lexer *l, const char *src);
 struct lexer_error lexer_deinit(struct lexer *l);
+struct lexer_error lexer_snapshot_take(struct lexer *l,
+                                       struct lexer_snapshot *snapshot);
+struct lexer_error
+lexer_snapshot_restore(struct lexer *l, const struct lexer_snapshot *snapshot);
 struct lexer_error lexer_next_token(struct lexer *l, struct token *tok);
 struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
                                        struct token *toks);
