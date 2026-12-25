@@ -7,22 +7,26 @@
 /* Rust-like macros. */
 #define todo(fmt, ...)                                                         \
     {                                                                          \
-        fprintf(stderr, "todo: " fmt, ##__VA_ARGS__);                          \
+        fprintf(stderr, "todo (file: %s, line: %d): " fmt, __FILE__,           \
+                __LINE__, ##__VA_ARGS__);                                      \
         abort();                                                               \
     }
 #define unimplemented(fmt, ...)                                                \
     {                                                                          \
-        fprintf(stderr, "unimplemented: " fmt, ##__VA_ARGS__);                 \
+        fprintf(stderr, "unimplemented (file: %s, line: %d): " fmt, __FILE__,  \
+                __LINE__, ##__VA_ARGS__);                                      \
         abort();                                                               \
     }
 #define unreachable(fmt, ...)                                                  \
     {                                                                          \
-        fprintf(stderr, "unreachable: " fmt, ##__VA_ARGS__);                   \
+        fprintf(stderr, "unreachable (file: %s, line: %d): " fmt, __FILE__,    \
+                __LINE__, ##__VA_ARGS__);                                      \
         abort();                                                               \
     }
 #define panic(fmt, ...)                                                        \
     {                                                                          \
-        fprintf(stderr, "panic: " fmt, ##__VA_ARGS__);                         \
+        fprintf(stderr, "panic (file: %s, line: %d): " fmt, __FILE__,          \
+                __LINE__, ##__VA_ARGS__);                                      \
         abort();                                                               \
     }
 
