@@ -24,6 +24,10 @@ struct _interpreter_value {
     union {
         int64_t i;
         struct _interpreter_value *arr;
+        struct {
+            char ***params;
+            struct stmt **stmts;
+        } func;
     } u;
 };
 

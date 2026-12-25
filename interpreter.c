@@ -280,6 +280,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             break;
         }
+        case EXPR_FUNC: {
+            result->type = (struct type){.type = TYPE_FUNC};
+            result->u.func.params = &expr->u.func.params;
+            result->u.func.stmts = &expr->u.func.stmts;
+
+            break;
+        }
         default: {
             unreachable("unknown expr kind: %d", expr->kind);
             break;

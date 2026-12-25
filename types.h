@@ -4,6 +4,7 @@
 enum type_kind {
     TYPE_INT,
     TYPE_ARRAY,
+    TYPE_FUNC,
 };
 struct type {
     enum type_kind type;
