@@ -258,6 +258,13 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
             expr->kind = EXPR_ID;
             expr->u.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
             (void)lexer_skip_token(p->lexer);
+
+            break;
+        }
+        case TOKEN_KW_FUNC: {
+            perr = parser_parse_func_expr(p, expr);
+            handle_parse_err(perr);
+
             break;
         }
         case TOKEN_SB_LEFT_SQUARE_BRACKET: {
@@ -273,6 +280,7 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
                                          .u.msg = "expected expression"};
         }
     }
+
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
