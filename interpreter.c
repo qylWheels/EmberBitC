@@ -403,13 +403,24 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
 
                     /* Evaluate function body in child environment. */
+                    bool ret = false;
                     for (size_t i = 0; i < arrlenu(*func_val.u.func.stmts);
                          i++) {
                         err = interpreter_eval_stmt(
-                            interp, &((*func_val.u.func.stmts)[i]), &child_env);
+                            interp, &((*func_val.u.func.stmts)[i]), &child_env,
+                            &ret, result);
                         if (err.kind != INTERPRETER_ERR_OK) {
                             return err;
                         }
+                        if (ret) {
+                            break;
+                        }
+                    }
+
+                    /* If no return statement, set result to nil. */
+                    if (!ret) {
+                        *result = (struct _interpreter_value){
+                            .type = (struct type){.type = TYPE_NIL}};
                     }
 
                     /* Remove child environment from parent env. */
