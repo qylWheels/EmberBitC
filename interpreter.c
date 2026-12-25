@@ -76,6 +76,24 @@ static void interpreter_print_value(struct _interpreter_value *value) {
     return;
 }
 
+/* Find value along the parent chain. */
+static struct _interpreter_value *
+interpreter_find_value(struct _interpreter_env *env, const char *id) {
+    /* Find value in current env. */
+    for (uint64_t i = 0; i < shlenu(env->env); i++) {
+        if (strcmp(env->env[i].key, id) == 0) {
+            return &env->env[i].value;
+        }
+    }
+
+    /* Find value in parent env. */
+    if (env->parent != NULL) {
+        return interpreter_find_value(env->parent, id);
+    }
+
+    return NULL;
+}
+
 void interpreter_print_error_msg(const struct interpreter_error *err) {
     switch (err->kind) {
         case INTERPRETER_ERR_TYPE: {
