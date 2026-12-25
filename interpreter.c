@@ -73,6 +73,26 @@ static void interpreter_print_value(struct _interpreter_value *value) {
     return;
 }
 
+void interpreter_print_error_msg(const struct interpreter_error *err) {
+    switch (err->kind) {
+        case INTERPRETER_ERR_TYPE: {
+            fprintf(stderr, "Interpreter type error: %s\n", err->u.msg);
+            break;
+        }
+        case INTERPRETER_ERR_UNBOUNDED: {
+            fprintf(stderr, "Interpreter error: unbounded variable %s\n",
+                    err->u.unbounded_id);
+            break;
+        }
+        case INTERPRETER_ERR_OK: {
+            break;
+        }
+        default: {
+            unreachable();
+        }
+    }
+}
+
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs) {
     interp->_top_defs = top_defs;

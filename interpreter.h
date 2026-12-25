@@ -45,6 +45,9 @@ struct interpreter {
     struct _interpreter_env _root_env;
 };
 
+/* Error reporting. */
+void interpreter_print_error_msg(const struct interpreter_error *err);
+
 struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs);
 struct interpreter_error interpreter_deinit(struct interpreter *interp);
