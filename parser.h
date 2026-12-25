@@ -55,6 +55,10 @@ struct expr {
         const char *id;
         struct expr *arr_elems;
         struct {
+            const char **params;
+            struct stmt *stmts;
+        } func;
+        struct {
             enum prefix_op op;
             struct expr *e;
         } prefix;
@@ -90,6 +94,7 @@ struct stmt {
         struct {
             struct expr e;
         } print;
+        struct expr ret;
     } u;
 };
 
