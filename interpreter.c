@@ -153,7 +153,18 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
     struct interpreter_error err;
     switch (top_def->type) {
         case TOP_DEF_STMT: {
-            err = interpreter_eval_stmt(interp, &top_def->u.stmt, env);
+            bool ret;
+            struct _interpreter_value retval;
+            err = interpreter_eval_stmt(interp, &top_def->u.stmt, env, &ret,
+                                        &retval);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+            if (ret) {
+                return (struct interpreter_error){
+                    .kind = INTERPRETER_ERR_RETURN,
+                    .u.return_msg = "cannot return from top level"};
+            }
             break;
         }
         default: {
