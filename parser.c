@@ -408,7 +408,61 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
 
 static struct parser_error parser_parse_array_expr(struct parser *p,
                                                    struct expr *expr) {
-    unimplemented();
+    struct lexer_error lerr;
+    struct token tok;
+    struct parser_error perr;
+    struct expr elem;
+
+    expr->kind = EXPR_ARRAY;
+    expr->u.arr_elems = NULL;
+
+    /* Skip '[' token. */
+    (void)lexer_skip_token(p->lexer);
+
+    while (true) {
+        /* Peek if next token is ']'. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            arrfree(expr->u.arr_elems);
+            return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+        }
+        if (tok.type == TOKEN_SB_RIGHT_SQUARE_BRACKET) {
+            (void)lexer_skip_token(p->lexer);
+            break;
+        }
+
+        /* Element. */
+        struct expr elem;
+        perr = parser_parse_expr(p, &elem, 0);
+        if (perr.kind != PARSER_ERR_OK) {
+            arrfree(expr->u.arr_elems);
+            return perr;
+        }
+        arrput(expr->u.arr_elems, elem);
+
+        /* Comma. */
+        lerr = lexer_next_token(p->lexer, &tok);
+        if (lerr.type != PARSER_ERR_OK) {
+            arrfree(expr->u.arr_elems);
+            return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+        }
+        if (tok.type != TOKEN_SB_COMMA) {
+            arrfree(expr->u.arr_elems);
+            return (struct parser_error){
+                .kind = PARSER_ERR_SYNTAX,
+                .line = tok.line,
+                .col = tok.col,
+                .u.msg = "expected ',' in array expression"};
+        }
+    }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
 static struct parser_error parser_parse_type(struct parser *p,
