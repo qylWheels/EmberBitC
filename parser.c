@@ -373,7 +373,7 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                 /* Check if next token is ')'. */
                 struct lexer_error lerr;
                 struct token tok;
-                lerr = lexer_next_token(p->lexer, &tok);
+                lerr = lexer_peek_token(p->lexer, &tok);
                 if (lerr.type != LEXER_ERR_OK) {
                     arrfree(result->u.suffix.u.args);
                     return (struct parser_error){.kind = PARSER_ERR_LEX,
@@ -382,6 +382,7 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                                                  .u.lerr = lerr};
                 }
                 if (tok.type == TOKEN_SB_RIGHT_PAREN) {
+                    (void)lexer_skip_token(p->lexer);
                     break;
                 }
 
