@@ -62,6 +62,10 @@ static void interpreter_print_value(struct _interpreter_value *value) {
             printf("]");
             break;
         }
+        case TYPE_FUNC: {
+            printf("<function>");
+            break;
+        }
         default: {
             unreachable();
         }
