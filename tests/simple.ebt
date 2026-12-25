@@ -29,3 +29,6 @@ f = func(a, b,) {
     return a+b;
 };
 print f;
+
+result=f(f(9,1,),f(7,8,),);
+print result;
