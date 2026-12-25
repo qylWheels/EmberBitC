@@ -243,6 +243,43 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             break;
         }
+        case EXPR_SUFFIX: {
+            /* Evaluate expression. */
+            struct _interpreter_value expr_val;
+            err = interpreter_eval_expr(interp, expr->u.suffix.e, &expr_val);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            switch (expr->u.suffix.op) {
+                case SUFFIX_OP_INDEX: {
+                    /* Evaluate index. */
+                    struct _interpreter_value index_result;
+                    err = interpreter_eval_expr(interp, expr->u.suffix.u.index,
+                                                &index_result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+
+                    /* Check base and index type. */
+                    if (expr_val.type.type != TYPE_ARRAY ||
+                        index_result.type.type != TYPE_INT) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_TYPE,
+                            .u.msg = "not a valid index expression"};
+                    }
+
+                    /* Get array element. */
+                    struct _interpreter_value *val =
+                        &expr_val.u.arr[index_result.u.i];
+                    *result = interpreter_clone_value(val);
+
+                    break;
+                }
+            }
+
+            break;
+        }
         default: {
             unreachable("unknown expr kind: %d", expr->kind);
             break;
