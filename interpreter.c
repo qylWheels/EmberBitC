@@ -217,7 +217,6 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             }
 
             /* Set return value. */
-            *ret = true;
             *retval = result;
 
             break;
@@ -227,6 +226,9 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             break;
         }
     }
+
+    *ret = (stmt->kind == STMT_RETURN);
+
     return err;
 }
 
