@@ -456,6 +456,8 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
     struct token tok;
     struct parser_error perr;
 
+    expr->kind = EXPR_FUNC;
+
     /* Eat 'func' keyword. */
     lerr = lexer_next_token(p->lexer, &tok);
     handle_lex_err(lerr);

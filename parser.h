@@ -15,6 +15,7 @@ enum expr_kind {
     EXPR_PREFIX,
     EXPR_INFIX,
     EXPR_SUFFIX,
+    EXPR_FUNC,
     EXPR_CALL,
     EXPR_GET_MEMBER,
     EXPR_GET_MEMBER_OF_PTR,
