@@ -357,6 +357,9 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
             break;
         }
         case TOKEN_SB_LEFT_PAREN: {
+            /* Skip '(' token. */
+            (void)lexer_skip_token(p->lexer);
+
             result->kind = EXPR_SUFFIX;
             result->u.suffix.op = SUFFIX_OP_CALL;
             result->u.suffix.e = lhs;
