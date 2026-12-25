@@ -295,7 +295,10 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                  : op_tok_type == TOKEN_SB_SUB ? INFIX_OP_SUB
                  : op_tok_type == TOKEN_SB_MUL ? INFIX_OP_MUL
                  : op_tok_type == TOKEN_SB_DIV ? INFIX_OP_DIV
-                                               : unreachable();
+                                               : -1;
+            if (op == -1) {
+                unreachable();
+            }
             result->kind = EXPR_INFIX;
             result->u.infix.op = op;
             result->u.infix.lhs = lhs;
