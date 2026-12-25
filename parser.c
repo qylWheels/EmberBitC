@@ -11,6 +11,8 @@ static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def);
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
+static struct parser_error parser_parse_expr_stmt(struct parser *p,
+                                                  struct stmt *stmt);
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
 static struct parser_error parser_parse_type(struct parser *p,
@@ -167,6 +169,19 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                                      .u.msg =
                                          "expected semicolon after statement"};
     }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_expr_stmt(struct parser *p,
+                                                  struct stmt *stmt) {
+    struct expr expr;
+    struct parser_error perr;
+
+    stmt->kind = STMT_EXPR;
+    perr = parser_parse_expr(p, &expr, 0);
+    handle_parse_err(perr);
+    stmt->u.expr.e = expr;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
