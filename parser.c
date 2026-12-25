@@ -287,20 +287,20 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
     /* Convert operator token type to infix operator enum. */
     enum infix_op op;
     switch (op_tok_type) {
-        case TOKEN_SB_ADD: {
-            op = INFIX_OP_ADD;
-            break;
-        }
-        case TOKEN_SB_SUB: {
-            op = INFIX_OP_SUB;
-            break;
-        }
-        case TOKEN_SB_MUL: {
-            op = INFIX_OP_MUL;
-            break;
-        }
+        case TOKEN_SB_ADD:
+        case TOKEN_SB_SUB:
+        case TOKEN_SB_MUL:
         case TOKEN_SB_DIV: {
-            op = INFIX_OP_DIV;
+            op = op_tok_type == TOKEN_SB_ADD   ? INFIX_OP_ADD
+                 : op_tok_type == TOKEN_SB_SUB ? INFIX_OP_SUB
+                 : op_tok_type == TOKEN_SB_MUL ? INFIX_OP_MUL
+                 : op_tok_type == TOKEN_SB_DIV ? INFIX_OP_DIV
+                                               : unreachable();
+            result->kind = EXPR_INFIX;
+            result->u.infix.op = op;
+            result->u.infix.lhs = lhs;
+            result->u.infix.rhs = rhs;
+
             break;
         }
         case TOKEN_SB_LEFT_SQUARE_BRACKET: {
@@ -330,11 +330,6 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                                          .u.msg = "expected valid operator"};
         }
     }
-
-    result->kind = EXPR_INFIX;
-    result->u.infix.op = op;
-    result->u.infix.lhs = lhs;
-    result->u.infix.rhs = rhs;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
