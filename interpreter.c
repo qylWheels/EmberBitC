@@ -23,6 +23,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 static struct _interpreter_value
 interpreter_clone_value(struct _interpreter_value *value) {
     switch (value->type.type) {
+        case TYPE_NIL: {
+            return (struct _interpreter_value){.type = value->type};
+        }
         case TYPE_INT: {
             return (struct _interpreter_value){.type = value->type,
                                                .u = value->u};
@@ -52,6 +55,10 @@ interpreter_clone_value(struct _interpreter_value *value) {
 
 static void interpreter_print_value(struct _interpreter_value *value) {
     switch (value->type.type) {
+        case TYPE_NIL: {
+            printf("<nil>");
+            break;
+        }
         case TYPE_INT: {
             printf("%lld", value->u.i);
             break;
