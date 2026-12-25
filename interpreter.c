@@ -13,7 +13,8 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
                          struct _interpreter_env *env);
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
-                      struct _interpreter_env *env);
+                      struct _interpreter_env *env, bool *ret,
+                      struct _interpreter_value *retval);
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_env *env,
@@ -165,7 +166,8 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
 
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
-                      struct _interpreter_env *env) {
+                      struct _interpreter_env *env, bool *ret,
+                      struct _interpreter_value *retval) {
     struct interpreter_error err;
     switch (stmt->kind) {
         case STMT_ASSIGN: {
@@ -203,6 +205,20 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             /* Print result. */
             interpreter_print_value(&result);
             printf("\n");
+
+            break;
+        }
+        case STMT_RETURN: {
+            /* Evaluate expression. */
+            struct _interpreter_value result;
+            err = interpreter_eval_expr(interp, &stmt->u.ret, env, &result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            /* Set return value. */
+            *ret = true;
+            *retval = result;
 
             break;
         }
