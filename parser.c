@@ -125,7 +125,14 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                 break;
             }
 
-            break;
+            /* Try parsing expression statement. */
+            perr = parser_parse_expr_stmt(p, stmt);
+            if (perr.kind == PARSER_ERR_OK) {
+                break;
+            }
+
+            /* All failed. */
+            return perr;
         }
         case TOKEN_KW_PRINT: {
             stmt->kind = STMT_PRINT;
