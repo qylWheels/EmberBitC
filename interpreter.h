@@ -40,6 +40,7 @@ struct _interpreter_env {
     } *env;
 };
 
+// TODO: Add stack frame.
 struct interpreter {
     struct top_def **_top_defs;
     struct _interpreter_env _root_env;

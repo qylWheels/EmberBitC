@@ -213,6 +213,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_value *result) {
     struct interpreter_error err;
     switch (expr->kind) {
+        case EXPR_NIL: {
+            result->type = (struct type){.type = TYPE_NIL};
+            break;
+        }
         case EXPR_INT_LIT: {
             result->type = (struct type){.type = TYPE_INT};
             result->u.i = expr->u.i;
