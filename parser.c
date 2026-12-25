@@ -20,6 +20,8 @@ static struct parser_error parser_parse_expr_stmt(struct parser *p,
 
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
+static struct parser_error parser_parse_array_expr(struct parser *p,
+                                                   struct expr *expr);
 
 static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type);
@@ -142,6 +144,12 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             /* All failed. */
             return perr;
+        }
+        case TOKEN_SB_LEFT_SQUARE_BRACKET: {
+            stmt->kind = STMT_EXPR;
+            perr = parser_parse_array_expr(p, &stmt->u.expr.e);
+            handle_parse_err(perr);
+            break;
         }
         case TOKEN_KW_PRINT: {
             stmt->kind = STMT_PRINT;
@@ -396,6 +404,11 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
     *expr = *lhs;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_array_expr(struct parser *p,
+                                                   struct expr *expr) {
+    unimplemented();
 }
 
 static struct parser_error parser_parse_type(struct parser *p,

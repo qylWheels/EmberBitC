@@ -14,6 +14,7 @@ enum expr_kind {
     EXPR_ARRAY,
     EXPR_PREFIX,
     EXPR_INFIX,
+    EXPR_SUFFIX,
     EXPR_CALL,
     EXPR_GET_MEMBER,
     EXPR_GET_MEMBER_OF_PTR,
@@ -44,6 +45,7 @@ enum infix_op {
     INFIX_OP_GET_STATIC_METHOD,
 };
 enum suffix_op {
+    SUFFIX_OP_INDEX,
     SUFFIX_OP_CALL,
 };
 struct expr {
@@ -63,6 +65,9 @@ struct expr {
         struct {
             enum suffix_op op;
             struct expr *e;
+            union {
+                struct expr *index;
+            } u;
         } suffix;
     } u;
 };
