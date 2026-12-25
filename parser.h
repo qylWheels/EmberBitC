@@ -9,6 +9,7 @@
 #include <stdint.h>
 
 enum expr_kind {
+    EXPR_NIL,
     EXPR_INT_LIT,
     EXPR_ID,
     EXPR_ARRAY,

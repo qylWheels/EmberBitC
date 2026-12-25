@@ -262,6 +262,12 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
     handle_lex_err(lerr);
 
     switch (tok.type) {
+        case TOKEN_KW_NIL: {
+            expr->kind = EXPR_NIL;
+            (void)lexer_skip_token(p->lexer);
+
+            break;
+        }
         case TOKEN_LIT_INT: {
             expr->kind = EXPR_INT_LIT;
             expr->u.i = tok.u.i;
