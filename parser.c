@@ -170,24 +170,25 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
 static struct parser_error parser_parse_assign_stmt(struct parser *p,
                                                     struct stmt *stmt) {
-    struct token tok[2];
+    struct token tok;
     struct lexer_error lerr;
 
-    lerr = lexer_peek_n_tokens(p->lexer, 2, tok);
-    handle_lex_err(lerr);
-
     /* Identifier. */
-    if (tok[0].type != TOKEN_ID) {
-        unreachable(); /* We have checked it in parser_parse_stmt(). */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_ID) {
+        /* We have already checked it in parser_parse_stmt(). */
+        unreachable();
     }
-    stmt->u.assign.id =
-        strpool_get(&p->strpool, tok[0].u.id_start, tok[0].u.id_end);
+    stmt->u.assign.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
 
     /* "=" */
-    if (tok[1].type != TOKEN_SB_ASSIGN) {
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_SB_ASSIGN) {
         return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok[1].line,
-                                     .col = tok[1].col,
+                                     .line = tok.line,
+                                     .col = tok.col,
                                      .u.msg =
                                          "expected '=' in const definition"};
     }
