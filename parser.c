@@ -71,6 +71,8 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
           ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
     hmput(p->bp_map, TOKEN_SB_DIV,
           ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
+    hmput(p->bp_map, TOKEN_SB_LEFT_SQUARE_BRACKET,
+          ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
@@ -299,6 +301,27 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
         }
         case TOKEN_SB_DIV: {
             op = INFIX_OP_DIV;
+            break;
+        }
+        case TOKEN_SB_LEFT_SQUARE_BRACKET: {
+            result->kind = EXPR_SUFFIX;
+            result->u.suffix.op = SUFFIX_OP_INDEX;
+            result->u.suffix.e = lhs;
+            result->u.suffix.u.index = rhs;
+
+            /* Eat ']' token. */
+            struct token tok;
+            struct lexer_error lerr;
+            lerr = lexer_next_token(p->lexer, &tok);
+            handle_lex_err(lerr);
+            if (tok.type != TOKEN_SB_RIGHT_SQUARE_BRACKET) {
+                return (struct parser_error){
+                    .kind = PARSER_ERR_SYNTAX,
+                    .line = tok.line,
+                    .col = tok.col,
+                    .u.msg = "expected ']' in array index expression"};
+            }
+
             break;
         }
         default: {
