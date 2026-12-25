@@ -34,6 +34,13 @@ interpreter_clone_value(struct _interpreter_value *value) {
             }
             return cloned_value;
         }
+        case TYPE_FUNC: {
+            struct _interpreter_value cloned_value;
+            cloned_value.type = value->type;
+            cloned_value.u.func.params = value->u.func.params;
+            cloned_value.u.func.stmts = value->u.func.stmts;
+            return cloned_value;
+        }
         default: {
             unreachable();
         }
