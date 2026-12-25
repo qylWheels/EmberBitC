@@ -119,17 +119,26 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
     switch (tok.type) {
         case TOKEN_ID: {
+            /* Take snapshot before trying to parse. */
+            struct lexer_snapshot snapshot;
+            lerr = lexer_snapshot_take(p->lexer, &snapshot);
+            handle_lex_err(lerr);
+
             /* Try parsing assign statement. */
             perr = parser_parse_assign_stmt(p, stmt);
             if (perr.kind == PARSER_ERR_OK) {
                 break;
             }
+            lerr = lexer_snapshot_restore(p->lexer, &snapshot);
+            handle_lex_err(lerr);
 
             /* Try parsing expression statement. */
             perr = parser_parse_expr_stmt(p, stmt);
             if (perr.kind == PARSER_ERR_OK) {
                 break;
             }
+            lerr = lexer_snapshot_restore(p->lexer, &snapshot);
+            handle_lex_err(lerr);
 
             /* All failed. */
             return perr;
