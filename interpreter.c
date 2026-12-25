@@ -367,6 +367,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     /* Create a child environment. */
                     struct _interpreter_env child_env = {.parent = env,
                                                          .children = NULL};
+                    arrpush(env->children, child_env);
                     for (size_t i = 0; i < arrlenu(expr->u.suffix.u.args);
                          i++) {
                         shput(child_env.env, (*func_val.u.func.params)[i],
@@ -382,6 +383,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             return err;
                         }
                     }
+
+                    /* Remove child environment from parent env. */
+                    arrpop(env->children);
 
                     /* Free arguments. */
                     arrfree(args);
