@@ -119,6 +119,16 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
 
             break;
         }
+        case STMT_EXPR: {
+            /* Evaluate expression. */
+            struct _interpreter_value result;
+            err = interpreter_eval_expr(interp, &stmt->u.expr.e, &result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            break;
+        }
         case STMT_PRINT: {
             /* Evaluate expression. */
             struct _interpreter_value result;
