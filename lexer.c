@@ -44,6 +44,7 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     l->_curr = src;
 
     /* Initialize keywords. */
+    shput(l->_keywords, "nil", ((struct _keyword_info){3, TOKEN_KW_NIL}));
     shput(l->_keywords, "if", ((struct _keyword_info){2, TOKEN_KW_IF}));
     shput(l->_keywords, "else", ((struct _keyword_info){4, TOKEN_KW_ELSE}));
     shput(l->_keywords, "while", ((struct _keyword_info){5, TOKEN_KW_WHILE}));
