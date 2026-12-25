@@ -9,11 +9,14 @@
 #include <stdlib.h>
 
 static struct interpreter_error
-interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def);
+interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
+                         struct _interpreter_env *env);
 static struct interpreter_error
-interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt);
+interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
+                      struct _interpreter_env *env);
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
+                      struct _interpreter_env *env,
                       struct _interpreter_value *result);
 
 /* Clone. */
@@ -109,7 +112,8 @@ struct interpreter_error interpreter_deinit(struct interpreter *interp) {
 struct interpreter_error interpreter_run(struct interpreter *interp) {
     struct interpreter_error err;
     for (uint64_t i = 0; i < arrlenu(*interp->_top_defs); i++) {
-        err = interpreter_eval_top_def(interp, &((*interp->_top_defs)[i]));
+        err = interpreter_eval_top_def(interp, &((*interp->_top_defs)[i]),
+                                       &interp->_root_env);
         if (err.kind != INTERPRETER_ERR_OK) {
             return err;
         }
@@ -118,11 +122,12 @@ struct interpreter_error interpreter_run(struct interpreter *interp) {
 }
 
 static struct interpreter_error
-interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {
+interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
+                         struct _interpreter_env *env) {
     struct interpreter_error err;
     switch (top_def->type) {
         case TOP_DEF_STMT: {
-            err = interpreter_eval_stmt(interp, &top_def->u.stmt);
+            err = interpreter_eval_stmt(interp, &top_def->u.stmt, env);
             break;
         }
         default: {
@@ -134,13 +139,15 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def) {
 }
 
 static struct interpreter_error
-interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
+interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
+                      struct _interpreter_env *env) {
     struct interpreter_error err;
     switch (stmt->kind) {
         case STMT_ASSIGN: {
             /* Evaluate expression. */
             struct _interpreter_value result;
-            err = interpreter_eval_expr(interp, &stmt->u.assign.e, &result);
+            err =
+                interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -153,7 +160,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
         case STMT_EXPR: {
             /* Evaluate expression. */
             struct _interpreter_value result;
-            err = interpreter_eval_expr(interp, &stmt->u.expr.e, &result);
+            err = interpreter_eval_expr(interp, &stmt->u.expr.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -163,7 +170,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
         case STMT_PRINT: {
             /* Evaluate expression. */
             struct _interpreter_value result;
-            err = interpreter_eval_expr(interp, &stmt->u.print.e, &result);
+            err = interpreter_eval_expr(interp, &stmt->u.print.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -184,6 +191,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt) {
 
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
+                      struct _interpreter_env *env,
                       struct _interpreter_value *result) {
     struct interpreter_error err;
     switch (expr->kind) {
@@ -194,7 +202,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         }
         case EXPR_ID: {
             /* Look up identifier in environment. */
-            int i = shgeti(interp->_root_env.env, expr->u.id);
+            int i = shgeti(env->env, expr->u.id);
             if (i == -1) {
                 return (struct interpreter_error){.kind =
                                                       INTERPRETER_ERR_UNBOUNDED,
@@ -215,7 +223,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             /* Evaluate array elements. */
             for (uint64_t i = 0; i < arrlenu(expr->u.arr_elems); i++) {
                 struct _interpreter_value elem_result;
-                err = interpreter_eval_expr(interp, &expr->u.arr_elems[i],
+                err = interpreter_eval_expr(interp, &expr->u.arr_elems[i], env,
                                             &elem_result);
                 if (err.kind != INTERPRETER_ERR_OK) {
                     return err;
@@ -228,14 +236,16 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         case EXPR_INFIX: {
             /* Evaluate lhs. */
             struct _interpreter_value lhs_result;
-            err = interpreter_eval_expr(interp, expr->u.infix.lhs, &lhs_result);
+            err = interpreter_eval_expr(interp, expr->u.infix.lhs, env,
+                                        &lhs_result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
 
             /* Evaluate rhs. */
             struct _interpreter_value rhs_result;
-            err = interpreter_eval_expr(interp, expr->u.infix.rhs, &rhs_result);
+            err = interpreter_eval_expr(interp, expr->u.infix.rhs, env,
+                                        &rhs_result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -277,7 +287,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         case EXPR_SUFFIX: {
             /* Evaluate expression. */
             struct _interpreter_value expr_val;
-            err = interpreter_eval_expr(interp, expr->u.suffix.e, &expr_val);
+            err =
+                interpreter_eval_expr(interp, expr->u.suffix.e, env, &expr_val);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -287,7 +298,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     /* Evaluate index. */
                     struct _interpreter_value index_result;
                     err = interpreter_eval_expr(interp, expr->u.suffix.u.index,
-                                                &index_result);
+                                                env, &index_result);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
@@ -304,6 +315,58 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     struct _interpreter_value *val =
                         &expr_val.u.arr[index_result.u.i];
                     *result = interpreter_clone_value(val);
+
+                    break;
+                }
+                case SUFFIX_OP_CALL: {
+                    /* Evaluate function. */
+                    struct _interpreter_value func_val;
+                    err = interpreter_eval_expr(interp, expr->u.suffix.e, env,
+                                                &func_val);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (func_val.type.type != TYPE_FUNC) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_TYPE,
+                            .u.msg = "not a valid function expression"};
+                    }
+
+                    /* Evaluate arguments. */
+                    struct _interpreter_value *args = NULL;
+                    for (uint64_t i = 0; i < arrlenu(expr->u.suffix.u.args);
+                         i++) {
+                        struct _interpreter_value arg;
+                        err = interpreter_eval_expr(
+                            interp, &expr->u.suffix.u.args[i], env, &arg);
+                        if (err.kind != INTERPRETER_ERR_OK) {
+                            arrfree(args);
+                            return err;
+                        }
+                        arrput(args, arg);
+                    }
+
+                    /* Create a child environment. */
+                    struct _interpreter_env child_env = {.parent = env,
+                                                         .children = NULL};
+                    for (size_t i = 0; i < arrlenu(expr->u.suffix.u.args);
+                         i++) {
+                        shput(child_env.env, (*func_val.u.func.params)[i],
+                              args[i]);
+                    }
+
+                    /* Evaluate function body in child environment. */
+                    for (size_t i = 0; i < arrlenu(*func_val.u.func.stmts);
+                         i++) {
+                        err = interpreter_eval_stmt(
+                            interp, &((*func_val.u.func.stmts)[i]), &child_env);
+                        if (err.kind != INTERPRETER_ERR_OK) {
+                            return err;
+                        }
+                    }
+
+                    /* Free arguments. */
+                    arrfree(args);
 
                     break;
                 }
