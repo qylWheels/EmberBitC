@@ -191,7 +191,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             }
 
             /* Add to environment, modify any existing binding. */
-            shput(interp->_root_env.env, stmt->u.assign.id, result);
+            shput(env->env, stmt->u.assign.id, result);
 
             break;
         }
