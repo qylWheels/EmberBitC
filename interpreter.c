@@ -414,12 +414,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     /* Create a child environment. */
                     struct _interpreter_env child_env = {
                         .parent = env, .children = NULL, .env = NULL};
-                    arrpush(env->children, child_env);
                     for (size_t i = 0; i < arrlenu(expr->u.suffix.u.args);
                          i++) {
                         shput(child_env.env, (*func_val.u.func.params)[i],
                               args[i]);
                     }
+                    arrpush(env->children, child_env);
 
                     /* Evaluate function body in child environment. */
                     bool ret = false;
