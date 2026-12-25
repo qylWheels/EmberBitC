@@ -365,8 +365,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
 
                     /* Create a child environment. */
-                    struct _interpreter_env child_env = {.parent = env,
-                                                         .children = NULL};
+                    struct _interpreter_env child_env = {
+                        .parent = env, .children = NULL, .env = NULL};
                     arrpush(env->children, child_env);
                     for (size_t i = 0; i < arrlenu(expr->u.suffix.u.args);
                          i++) {
