@@ -219,15 +219,14 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         case EXPR_ID: {
-            /* Look up identifier in environment. */
-            int i = shgeti(env->env, expr->u.id);
-            if (i == -1) {
+            /* Look up identifier in environment chain. */
+            struct _interpreter_value *id_result =
+                interpreter_find_value(env, expr->u.id);
+            if (id_result == NULL) {
                 return (struct interpreter_error){.kind =
                                                       INTERPRETER_ERR_UNBOUNDED,
                                                   .u.unbounded_id = expr->u.id};
             }
-            struct _interpreter_value *id_result =
-                &interp->_root_env.env[i].value;
 
             /* Clone value. */
             *result = interpreter_clone_value(id_result);
