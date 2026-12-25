@@ -374,8 +374,8 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                 if (lerr.type != LEXER_ERR_OK) {
                     arrfree(result->u.suffix.u.args);
                     return (struct parser_error){.kind = PARSER_ERR_LEX,
-                                                 .line = tok.line,
-                                                 .col = tok.col,
+                                                 .line = lerr.line,
+                                                 .col = lerr.col,
                                                  .u.lerr = lerr};
                 }
                 if (tok.type == TOKEN_SB_RIGHT_PAREN) {
