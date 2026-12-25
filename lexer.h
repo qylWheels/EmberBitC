@@ -18,8 +18,7 @@ enum token_type {
     TOKEN_KW_INTERFACES,
 
     /* Symbols */
-    TOKEN_SB_BEGIN,
-    TOKEN_SB_LESS = TOKEN_SB_BEGIN,
+    TOKEN_SB_LESS,
     TOKEN_SB_LESS_EQUAL,
     TOKEN_SB_EQUAL,
     TOKEN_SB_GREATER,
@@ -43,7 +42,6 @@ enum token_type {
     TOKEN_SB_RIGHT_SQUARE_BRACKET,
     TOKEN_SB_LEFT_CURLY_BRACE,
     TOKEN_SB_RIGHT_CURLY_BRACE,
-    TOKEN_SB_END,
 
     /* Literals */
     TOKEN_LIT_INT,
