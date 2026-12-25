@@ -403,6 +403,14 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         arrput(args, arg);
                     }
 
+                    /* Check argument count. */
+                    if (arrlenu(expr->u.suffix.u.args) !=
+                        arrlenu(*func_val.u.func.params)) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_TYPE,
+                            .u.msg = "argument count does not match"};
+                    }
+
                     /* Create a child environment. */
                     struct _interpreter_env child_env = {
                         .parent = env, .children = NULL, .env = NULL};
