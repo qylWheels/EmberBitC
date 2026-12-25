@@ -194,7 +194,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             break;
         }
-        case EXPR_BINARY: {
+        case EXPR_INFIX: {
             /* Evaluate lhs. */
             struct _interpreter_value lhs_result;
             err = interpreter_eval_expr(interp, expr->u.infix.lhs, &lhs_result);

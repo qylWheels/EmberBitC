@@ -346,7 +346,7 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
         }
     }
 
-    result->kind = EXPR_BINARY;
+    result->kind = EXPR_INFIX;
     result->u.infix.op = op;
     result->u.infix.lhs = lhs;
     result->u.infix.rhs = rhs;
