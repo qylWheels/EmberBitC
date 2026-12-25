@@ -9,12 +9,18 @@
 
 static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def);
+
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
+/* parser_parse_xxx_stmt() as below won't parse suffix semicolon. */
+static struct parser_error parser_parse_assign_stmt(struct parser *p,
+                                                    struct stmt *stmt);
 static struct parser_error parser_parse_expr_stmt(struct parser *p,
                                                   struct stmt *stmt);
+
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
+
 static struct parser_error parser_parse_type(struct parser *p,
                                              struct type *type);
 
@@ -113,29 +119,11 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
     switch (tok.type) {
         case TOKEN_ID: {
-            stmt->kind = STMT_ASSIGN;
-
-            /* Identifier. */
-            stmt->u.assign.id =
-                strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
-            (void)lexer_skip_token(p->lexer);
-
-            /* "=" */
-            lerr = lexer_next_token(p->lexer, &tok);
-            handle_lex_err(lerr);
-            if (tok.type != TOKEN_SB_ASSIGN) {
-                return (struct parser_error){
-                    .kind = PARSER_ERR_SYNTAX,
-                    .line = tok.line,
-                    .col = tok.col,
-                    .u.msg = "expected '=' in const definition"};
+            /* Try parsing assign statement. */
+            perr = parser_parse_assign_stmt(p, stmt);
+            if (perr.kind == PARSER_ERR_OK) {
+                break;
             }
-
-            /* Expression. */
-            struct expr expr;
-            perr = parser_parse_expr(p, &expr, 0);
-            handle_parse_err(perr);
-            stmt->u.assign.e = expr;
 
             break;
         }
@@ -169,6 +157,42 @@ static struct parser_error parser_parse_stmt(struct parser *p,
                                      .u.msg =
                                          "expected semicolon after statement"};
     }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_assign_stmt(struct parser *p,
+                                                    struct stmt *stmt) {
+    struct token tok[2];
+    struct lexer_error lerr;
+
+    lerr = lexer_peek_n_tokens(p->lexer, 2, tok);
+    handle_lex_err(lerr);
+
+    /* Identifier. */
+    if (tok[0].type != TOKEN_ID) {
+        unreachable(); /* We have checked it in parser_parse_stmt(). */
+    }
+    stmt->u.assign.id =
+        strpool_get(&p->strpool, tok[0].u.id_start, tok[0].u.id_end);
+
+    /* "=" */
+    if (tok[1].type != TOKEN_SB_ASSIGN) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok[1].line,
+                                     .col = tok[1].col,
+                                     .u.msg =
+                                         "expected '=' in const definition"};
+    }
+
+    /* Expression. */
+    struct expr expr;
+    struct parser_error perr;
+    perr = parser_parse_expr(p, &expr, 0);
+    handle_parse_err(perr);
+
+    stmt->kind = STMT_ASSIGN;
+    stmt->u.assign.e = expr;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
