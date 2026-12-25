@@ -21,6 +21,10 @@ print arr2[2][1][3];
 arr2=a;
 print arr2;
 
+n=nil;
+print n;
+print nil;
+
 f = func(a, b,) {
     return a+b;
 };
