@@ -159,8 +159,14 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
      * const in peek mode. */
     uint64_t line = l->line, col = l->col;
 
-    for (int i = 0; i < n; i++) {
+    for (uint64_t i = 0; i < n; i++) {
         struct token *tok = &toks[i];
+
+        /* Longest match. */
+        size_t longest_match_len = 0;
+        int longest_match_type = -1;
+        const char *longest_id_end = NULL;
+        int64_t longest_int = 0;
 
         /* Skip whitespace. */
         while (isspace(*p)) {
@@ -174,21 +180,23 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
         }
 
         /* Keywords */
-        bool is_keyword = false;
         for (int i = 0; i < shlen(l->_keywords); i++) {
-            if (strncmp(p, l->_keywords[i].key, l->_keywords[i].value._len) ==
-                0) {
-                tok->type = l->_keywords[i].value._type;
-                tok->start = p;
-                tok->end = p + l->_keywords[i].value._len;
-                tok->line = line;
-                tok->col = col;
-                col += l->_keywords[i].value._len;
-                is_keyword = true;
+            size_t len = l->_keywords[i].value._len;
+            if (len > longest_match_len &&
+                strncmp(p, l->_keywords[i].key, len) == 0) {
+                longest_match_len = len;
+                longest_match_type = l->_keywords[i].value._type;
             }
         }
-        if (is_keyword) {
-            continue;
+
+        /* Symbol */
+        for (int j = 0; j < shlen(l->_symbols); j++) {
+            size_t len = l->_symbols[j].value._len;
+            if (len > longest_match_len &&
+                strncmp(p, l->_symbols[j].key, len) == 0) {
+                longest_match_len = len;
+                longest_match_type = l->_symbols[j].value._type;
+            }
         }
 
         /* Identifier */
@@ -197,45 +205,44 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
             while (isalnum(*q) || *q == '_') {
                 q++;
             }
-            tok->type = TOKEN_ID;
-            tok->start = p;
-            tok->end = q;
-            tok->line = line;
-            tok->col = col;
-            tok->u.id_start = p;
-            tok->u.id_end = q;
-            col += (q - p);
-            continue;
+            size_t len = (size_t)(q - p);
+            if (len > longest_match_len) {
+                longest_match_len = len;
+                longest_match_type = TOKEN_ID;
+                longest_id_end = q;
+            }
         }
 
         /* Integer literal */
         if (isdigit(*p)) {
             char *q = NULL;
-            tok->u.i = strtoll(p, &q, 10);
-            tok->type = TOKEN_LIT_INT;
-            tok->start = p;
-            tok->end = q;
-            tok->line = line;
-            tok->col = col;
-            col += (q - p);
-            continue;
-        }
-
-        /* Symbol */
-        bool is_symbol = false;
-        for (int i = 0; i < shlen(l->_symbols); i++) {
-            if (strncmp(p, l->_symbols[i].key, l->_symbols[i].value._len) ==
-                0) {
-                tok->type = l->_symbols[i].value._type;
-                tok->start = p;
-                tok->end = p + l->_symbols[i].value._len;
-                tok->line = line;
-                tok->col = col;
-                col += l->_symbols[i].value._len;
-                is_symbol = true;
+            long long v = strtoll(p, &q, 10);
+            size_t len = (size_t)(q - p);
+            if (len > longest_match_len) {
+                longest_match_len = len;
+                longest_match_type = TOKEN_LIT_INT;
+                longest_int = v;
             }
         }
-        if (is_symbol) {
+
+        /* Longest match has been found. */
+        if (longest_match_type != -1 && longest_match_len > 0) {
+            tok->type = longest_match_type;
+            tok->start = p;
+            tok->end = p + longest_match_len;
+            tok->line = line;
+            tok->col = col;
+
+            if (longest_match_type == TOKEN_ID) {
+                tok->u.id_start = p;
+                tok->u.id_end = longest_id_end;
+            } else if (longest_match_type == TOKEN_LIT_INT) {
+                tok->u.i = longest_int;
+            }
+
+            col += (int)longest_match_len;
+            p = tok->end;
+
             continue;
         }
 
