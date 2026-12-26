@@ -3,6 +3,7 @@
 
 #include "parser.h"
 #include "types.h"
+
 #include <stdint.h>
 
 enum interpreter_error_kind {

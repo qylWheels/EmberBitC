@@ -240,6 +240,36 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
 
             break;
         }
+        case STMT_WHILE: {
+            while (true) {
+                /* Evaluate guard expression. */
+                struct _interpreter_value guard_result;
+                err = interpreter_eval_expr(interp, &stmt->u.while_.guard, env,
+                                            &guard_result);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
+                }
+                if (guard_result.type.type != TYPE_BOOL) {
+                    return (struct interpreter_error){
+                        .kind = INTERPRETER_ERR_TYPE,
+                        .u.msg = "while guard must be bool"};
+                }
+                if (!guard_result.u.b) {
+                    break;
+                }
+
+                /* Evaluate statement block. */
+                for (size_t i = 0; i < arrlenu(stmt->u.while_.body); i++) {
+                    err = interpreter_eval_stmt(interp, &stmt->u.while_.body[i],
+                                                env, ret, retval);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                }
+            }
+
+            break;
+        }
         default: {
             abort();
             break;
