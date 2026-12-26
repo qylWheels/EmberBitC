@@ -444,12 +444,27 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 return err;
             }
 
-            /* Lhs and rhs must both have int type. */
-            if (lhs_result.type.type != TYPE_INT ||
-                rhs_result.type.type != TYPE_INT) {
+            int op = expr->u.infix.op;
+
+            /* Check type according to operator. */
+            bool is_int_op =
+                (op == INFIX_OP_ADD || op == INFIX_OP_SUB ||
+                 op == INFIX_OP_MUL || op == INFIX_OP_DIV ||
+                 op == INFIX_OP_LESS || op == INFIX_OP_LESS_EQUAL ||
+                 op == INFIX_OP_EQUAL || op == INFIX_OP_GREATER ||
+                 op == INFIX_OP_GREATER_EQUAL || op == INFIX_OP_NOT_EQUAL);
+            bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
+            if (is_int_op && (lhs_result.type.type != TYPE_INT ||
+                              rhs_result.type.type != TYPE_INT)) {
                 return (struct interpreter_error){
                     .kind = INTERPRETER_ERR_TYPE,
                     .u.msg = "lhs and rhs must both have int type"};
+            }
+            if (is_bool_op && (lhs_result.type.type != TYPE_BOOL ||
+                               rhs_result.type.type != TYPE_BOOL)) {
+                return (struct interpreter_error){
+                    .kind = INTERPRETER_ERR_TYPE,
+                    .u.msg = "lhs and rhs must both have bool type"};
             }
 
             switch (expr->u.infix.op) {
@@ -501,6 +516,16 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 case INFIX_OP_NOT_EQUAL: {
                     result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i != rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_AND: {
+                    result->type = (struct type){.type = TYPE_BOOL};
+                    result->u.b = lhs_result.u.b && rhs_result.u.b;
+                    break;
+                }
+                case INFIX_OP_OR: {
+                    result->type = (struct type){.type = TYPE_BOOL};
+                    result->u.b = lhs_result.u.b || rhs_result.u.b;
                     break;
                 }
                 default: {
