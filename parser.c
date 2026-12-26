@@ -28,9 +28,6 @@ static struct parser_error parser_parse_array_expr(struct parser *p,
 static struct parser_error parser_parse_func_expr(struct parser *p,
                                                   struct expr *expr);
 
-static struct parser_error parser_parse_type(struct parser *p,
-                                             struct type *type);
-
 #define handle_lex_err(lerr)                                                   \
     if (lerr.type != LEXER_ERR_OK) {                                           \
         return (struct parser_error){.kind = PARSER_ERR_LEX,                   \
@@ -730,6 +727,3 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
-
-static struct parser_error parser_parse_type(struct parser *p,
-                                             struct type *type) {}
