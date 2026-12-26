@@ -263,7 +263,9 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 }
 
                 /* Evaluate statement block. */
+                // TODO: Create child environment.
                 for (size_t i = 0; i < arrlenu(stmt->u.while_.body); i++) {
+                    // TODO: Return when meet return statement.
                     err = interpreter_eval_stmt(interp, &stmt->u.while_.body[i],
                                                 env, ret, retval);
                     if (err.kind != INTERPRETER_ERR_OK) {
@@ -271,6 +273,114 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
                 }
             }
+
+            break;
+        }
+        case STMT_IF: {
+            /* Evaluate if-guard expression. */
+            struct _interpreter_value if_guard_result;
+            err = interpreter_eval_expr(interp, &stmt->u.if_.guard, env,
+                                        &if_guard_result);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+            if (if_guard_result.type.type != TYPE_BOOL) {
+                return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
+                                                  .u.msg =
+                                                      "if guard must be bool"};
+            }
+            if (if_guard_result.u.b) {
+                /* Create child environment. */
+                struct _interpreter_env child_env = {
+                    .parent = env, .children = NULL, .env = NULL};
+                arrpush(env->children, child_env);
+
+                /* Evaluate then-body. */
+                for (size_t i = 0; i < arrlenu(stmt->u.if_.then_body); i++) {
+                    err =
+                        interpreter_eval_stmt(interp, &stmt->u.if_.then_body[i],
+                                              &child_env, ret, retval);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (*ret) {
+                        break;
+                    }
+                }
+
+                /* Pop child environment. */
+                arrpop(env->children);
+
+                break;
+            }
+
+            /* Evaluate elifs. */
+            bool executed = false;
+            for (size_t i = 0; i < arrlenu(stmt->u.if_.elifs); i++) {
+                /* Evaluate elif-guard expression. */
+                struct _interpreter_value elif_guard_result;
+                err = interpreter_eval_expr(interp, &stmt->u.if_.elifs[i].guard,
+                                            env, &elif_guard_result);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
+                }
+                if (elif_guard_result.type.type != TYPE_BOOL) {
+                    return (struct interpreter_error){
+                        .kind = INTERPRETER_ERR_TYPE,
+                        .u.msg = "elif guard must be bool"};
+                }
+                if (!elif_guard_result.u.b) {
+                    continue;
+                }
+
+                /* Create child environment. */
+                struct _interpreter_env child_env = {
+                    .parent = env, .children = NULL, .env = NULL};
+                arrpush(env->children, child_env);
+
+                /* Evaluate elif-body. */
+                for (size_t j = 0; j < arrlenu(stmt->u.if_.elifs[i].body);
+                     j++) {
+                    err =
+                        interpreter_eval_stmt(interp, &stmt->u.if_.else_body[j],
+                                              &child_env, ret, retval);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (*ret) {
+                        break;
+                    }
+                }
+                executed = true;
+
+                /* Pop child environment. */
+                arrpop(env->children);
+
+                break;
+            }
+            if (executed) {
+                break;
+            }
+
+            /* Evaluate else-body. */
+            /* Create child environment. */
+            struct _interpreter_env child_env = {
+                .parent = env, .children = NULL, .env = NULL};
+            arrpush(env->children, child_env);
+
+            for (size_t i = 0; i < arrlenu(stmt->u.if_.else_body); i++) {
+                err = interpreter_eval_stmt(interp, &stmt->u.if_.else_body[i],
+                                            &child_env, ret, retval);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
+                }
+                if (*ret) {
+                    break;
+                }
+            }
+
+            /* Pop child environment. */
+            arrpop(env->children);
 
             break;
         }
