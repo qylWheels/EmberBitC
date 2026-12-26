@@ -84,6 +84,7 @@ enum stmt_kind {
     STMT_EXPR,
     STMT_PRINT,
     STMT_RETURN,
+    STMT_WHILE,
 };
 struct stmt {
     enum stmt_kind kind;
@@ -99,6 +100,10 @@ struct stmt {
             struct expr e;
         } print;
         struct expr ret;
+        struct {
+            struct expr guard;
+            struct stmt *body;
+        } while_;
     } u;
 };
 

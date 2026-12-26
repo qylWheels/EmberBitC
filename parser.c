@@ -20,6 +20,8 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
                                                     struct stmt *stmt);
 static struct parser_error parser_parse_expr_stmt(struct parser *p,
                                                   struct stmt *stmt);
+static struct parser_error parser_parse_while_stmt(struct parser *p,
+                                                   struct stmt *stmt);
 
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
@@ -193,6 +195,12 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             break;
         }
+        case TOKEN_KW_WHILE: {
+            perr = parser_parse_while_stmt(p, stmt);
+            handle_parse_err(perr);
+
+            break;
+        }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
                                          .line = tok.line,
@@ -312,6 +320,41 @@ static struct parser_error parser_parse_expr_stmt(struct parser *p,
     perr = parser_parse_expr(p, &expr, 0);
     handle_parse_err(perr);
     stmt->u.expr.e = expr;
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_while_stmt(struct parser *p,
+                                                   struct stmt *stmt) {
+    struct lexer_error lerr;
+    struct token tok;
+
+    stmt->kind = STMT_WHILE;
+
+    /* Parse 'while' keyword. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_KW_WHILE) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg = "expected 'while' keyword"};
+    }
+
+    /* Parse guard expression. */
+    struct parser_error perr;
+    struct expr guard;
+    perr = parser_parse_expr(p, &guard, 0);
+    handle_parse_err(perr);
+    stmt->u.while_.guard = guard;
+
+    /* Parse statement block. */
+    stmt->u.while_.body = NULL;
+    perr = parser_parse_stmt_block(p, &stmt->u.while_.body);
+    if (perr.kind != PARSER_ERR_OK) {
+        arrfree(stmt->u.while_.body);
+        return perr;
+    }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
