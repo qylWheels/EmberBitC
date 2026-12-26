@@ -10,7 +10,7 @@ enum token_type {
     TOKEN_KW_ELIF,
     TOKEN_KW_ELSE,
     TOKEN_KW_WHILE,
-    TOKEN_KW_STRUCT,
+    TOKEN_KW_CLASS,
     TOKEN_KW_FUNC,
     TOKEN_KW_RETURN,
     TOKEN_KW_PRINT,
