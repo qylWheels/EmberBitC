@@ -73,6 +73,18 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
           ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
     hmput(p->bp_map, TOKEN_SB_DIV,
           ((struct _parser_binding_power){.lbp = 510, .rbp = 511}));
+    hmput(p->bp_map, TOKEN_SB_LESS,
+          ((struct _parser_binding_power){.lbp = 490, .rbp = 491}));
+    hmput(p->bp_map, TOKEN_SB_LESS_EQUAL,
+          ((struct _parser_binding_power){.lbp = 490, .rbp = 491}));
+    hmput(p->bp_map, TOKEN_SB_GREATER,
+          ((struct _parser_binding_power){.lbp = 490, .rbp = 491}));
+    hmput(p->bp_map, TOKEN_SB_GREATER_EQUAL,
+          ((struct _parser_binding_power){.lbp = 490, .rbp = 491}));
+    hmput(p->bp_map, TOKEN_SB_EQUAL,
+          ((struct _parser_binding_power){.lbp = 480, .rbp = 481}));
+    hmput(p->bp_map, TOKEN_SB_NOT_EQUAL,
+          ((struct _parser_binding_power){.lbp = 480, .rbp = 481}));
     hmput(p->bp_map, TOKEN_SB_LEFT_SQUARE_BRACKET,
           ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
     hmput(p->bp_map, TOKEN_SB_LEFT_PAREN,
@@ -315,20 +327,64 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
         case TOKEN_SB_ADD:
         case TOKEN_SB_SUB:
         case TOKEN_SB_MUL:
-        case TOKEN_SB_DIV: {
+        case TOKEN_SB_DIV:
+        case TOKEN_SB_LESS:
+        case TOKEN_SB_LESS_EQUAL:
+        case TOKEN_SB_EQUAL:
+        case TOKEN_SB_GREATER:
+        case TOKEN_SB_GREATER_EQUAL:
+        case TOKEN_SB_NOT_EQUAL: {
             /* Parse rhs. */
             struct expr *rhs = objpool_get(&p->exprpool);
             perr = parser_parse_expr(p, rhs, rbp);
             handle_parse_err(perr);
 
-            op = op_tok_type == TOKEN_SB_ADD   ? INFIX_OP_ADD
-                 : op_tok_type == TOKEN_SB_SUB ? INFIX_OP_SUB
-                 : op_tok_type == TOKEN_SB_MUL ? INFIX_OP_MUL
-                 : op_tok_type == TOKEN_SB_DIV ? INFIX_OP_DIV
-                                               : -1;
-            if (op == -1) {
-                unreachable();
+            switch (op_tok_type) {
+                case TOKEN_SB_ADD: {
+                    op = INFIX_OP_ADD;
+                    break;
+                }
+                case TOKEN_SB_SUB: {
+                    op = INFIX_OP_SUB;
+                    break;
+                }
+                case TOKEN_SB_MUL: {
+                    op = INFIX_OP_MUL;
+                    break;
+                }
+                case TOKEN_SB_DIV: {
+                    op = INFIX_OP_DIV;
+                    break;
+                }
+                case TOKEN_SB_LESS: {
+                    op = INFIX_OP_LESS;
+                    break;
+                }
+                case TOKEN_SB_LESS_EQUAL: {
+                    op = INFIX_OP_LESS_EQUAL;
+                    break;
+                }
+                case TOKEN_SB_EQUAL: {
+                    op = INFIX_OP_EQUAL;
+                    break;
+                }
+                case TOKEN_SB_GREATER: {
+                    op = INFIX_OP_GREATER;
+                    break;
+                }
+                case TOKEN_SB_GREATER_EQUAL: {
+                    op = INFIX_OP_GREATER_EQUAL;
+                    break;
+                }
+                case TOKEN_SB_NOT_EQUAL: {
+                    op = INFIX_OP_NOT_EQUAL;
+                    break;
+                }
+                default: {
+                    unreachable();
+                }
             }
+
             result->kind = EXPR_INFIX;
             result->u.infix.op = op;
             result->u.infix.lhs = lhs;
