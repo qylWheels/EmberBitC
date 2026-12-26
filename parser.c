@@ -22,6 +22,8 @@ static struct parser_error parser_parse_expr_stmt(struct parser *p,
                                                   struct stmt *stmt);
 static struct parser_error parser_parse_while_stmt(struct parser *p,
                                                    struct stmt *stmt);
+static struct parser_error parser_parse_if_stmt(struct parser *p,
+                                                struct stmt *stmt);
 
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
@@ -201,6 +203,12 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             break;
         }
+        case TOKEN_KW_IF: {
+            perr = parser_parse_if_stmt(p, stmt);
+            handle_parse_err(perr);
+
+            break;
+        }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
                                          .line = tok.line,
@@ -359,6 +367,111 @@ static struct parser_error parser_parse_while_stmt(struct parser *p,
     }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_if_stmt(struct parser *p,
+                                                struct stmt *stmt) {
+    struct lexer_error lerr;
+    struct token tok;
+
+    stmt->kind = STMT_IF;
+    stmt->u.if_.then_body = NULL;
+    stmt->u.if_.elifs = NULL;
+    stmt->u.if_.else_body = NULL;
+    struct parser_error perr;
+
+    /* Parse 'if' keyword. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_KW_IF) {
+        perr = (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg = "expected 'if' keyword"};
+        goto cleanup;
+    }
+
+    /* Parse if-guard expression. */
+    struct expr if_guard;
+    perr = parser_parse_expr(p, &if_guard, 0);
+    if (perr.kind != PARSER_ERR_OK) {
+        goto cleanup;
+    }
+    stmt->u.if_.guard = if_guard;
+
+    /* Parse then-body. */
+    perr = parser_parse_stmt_block(p, &stmt->u.if_.then_body);
+    if (perr.kind != PARSER_ERR_OK) {
+        goto cleanup;
+    }
+
+    /* Parse elifs if any. */
+    while (true) {
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            perr = (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+            goto cleanup;
+        }
+        if (tok.type != TOKEN_KW_ELIF) {
+            break;
+        }
+
+        /* Skip 'elif' keyword. */
+        (void)lexer_skip_token(p->lexer);
+
+        /* Parse elif-guard expression. */
+        struct expr elif_guard;
+        perr = parser_parse_expr(p, &elif_guard, 0);
+        if (perr.kind != PARSER_ERR_OK) {
+            goto cleanup;
+        }
+
+        /* Parse elif-body. */
+        struct stmt *elif_body = NULL;
+        perr = parser_parse_stmt_block(p, &elif_body);
+        if (perr.kind != PARSER_ERR_OK) {
+            goto cleanup;
+        }
+
+        /* Store elif. */
+        arrput(stmt->u.if_.elifs,
+               ((struct stmt_elif){.guard = elif_guard, .body = elif_body}));
+    }
+
+    /* Parse else-body if any. */
+    lerr = lexer_peek_token(p->lexer, &tok);
+    if (lerr.type != LEXER_ERR_OK) {
+        perr = (struct parser_error){.kind = PARSER_ERR_LEX,
+                                     .line = lerr.line,
+                                     .col = lerr.col,
+                                     .u.lerr = lerr};
+        goto cleanup;
+    }
+    if (tok.type == TOKEN_KW_ELSE) {
+        /* Skip 'else' keyword. */
+        (void)lexer_skip_token(p->lexer);
+
+        /* Parse else-body. */
+        perr = parser_parse_stmt_block(p, &stmt->u.if_.else_body);
+        if (perr.kind != PARSER_ERR_OK) {
+            goto cleanup;
+        }
+    }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+
+cleanup:
+    arrfree(stmt->u.if_.then_body);
+    for (size_t i = 0; i < arrlen(stmt->u.if_.elifs); i++) {
+        arrfree(stmt->u.if_.elifs[i].body);
+    }
+    arrfree(stmt->u.if_.elifs);
+    arrfree(stmt->u.if_.else_body);
+
+    return perr;
 }
 
 static struct parser_error parser_nud(struct parser *p, struct expr *expr) {

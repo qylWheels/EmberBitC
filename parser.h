@@ -85,6 +85,11 @@ enum stmt_kind {
     STMT_PRINT,
     STMT_RETURN,
     STMT_WHILE,
+    STMT_IF,
+};
+struct stmt_elif {
+    struct expr guard;
+    struct stmt *body;
 };
 struct stmt {
     enum stmt_kind kind;
@@ -104,6 +109,12 @@ struct stmt {
             struct expr guard;
             struct stmt *body;
         } while_;
+        struct {
+            struct expr guard;
+            struct stmt *then_body;
+            struct stmt_elif *elifs;
+            struct stmt *else_body;
+        } if_;
     } u;
 };
 
