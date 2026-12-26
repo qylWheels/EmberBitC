@@ -336,8 +336,9 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 /* Evaluate elif-body. */
                 for (size_t j = 0; j < arrlenu(stmt->u.if_.elifs[i].body);
                      j++) {
-                    err = interpreter_eval_stmt(
-                        interp, &stmt->u.if_.else_body[j], env, ret, retval);
+                    err = interpreter_eval_stmt(interp,
+                                                &stmt->u.if_.elifs[i].body[j],
+                                                env, ret, retval);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
