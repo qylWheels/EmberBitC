@@ -187,6 +187,8 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
     return err;
 }
 
+/* ret: must be initialized by caller and only be set to true if stmt is return
+ * stmt. */
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_env *env, bool *ret,
