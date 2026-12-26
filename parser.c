@@ -614,7 +614,7 @@ static struct parser_error parser_parse_array_expr(struct parser *p,
 
         /* Comma. */
         lerr = lexer_next_token(p->lexer, &tok);
-        if (lerr.type != PARSER_ERR_OK) {
+        if (lerr.type != LEXER_ERR_OK) {
             arrfree(expr->u.arr_elems);
             return (struct parser_error){.kind = PARSER_ERR_LEX,
                                          .line = lerr.line,
