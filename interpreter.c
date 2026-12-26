@@ -265,12 +265,19 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 /* Evaluate statement block. */
                 /* XXX: We won't create child environment in while statement. */
                 for (size_t i = 0; i < arrlenu(stmt->u.while_.body); i++) {
-                    // TODO: Return when meet return statement.
                     err = interpreter_eval_stmt(interp, &stmt->u.while_.body[i],
                                                 env, ret, retval);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
+                    if (*ret) {
+                        break;
+                    }
+                }
+
+                /* Return if return statement is met. */
+                if (*ret) {
+                    break;
                 }
             }
 
