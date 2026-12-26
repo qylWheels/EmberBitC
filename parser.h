@@ -41,6 +41,10 @@ enum infix_op {
     INFIX_OP_GREATER_EQUAL,
     INFIX_OP_NOT_EQUAL,
 
+    /* Logical operators */
+    INFIX_OP_OR,
+    INFIX_OP_AND,
+
     /* Access operators */
     INFIX_OP_GET_MEMBER,
     INFIX_OP_GET_MEMBER_OF_PTR,
