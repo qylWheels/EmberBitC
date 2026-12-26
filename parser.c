@@ -987,11 +987,14 @@ static struct parser_error parser_parse_class_expr(struct parser *p,
 
         /* Parse one class field. */
         struct stmt field;
-        perr = parser_parse_assign_stmt(p, &field);
+        /* Must use parser_parse_stmt() instead of parser_parse_assign_stmt()
+         * because the former can eat ';' token. */
+        perr = parser_parse_stmt(p, &field);
         if (perr.kind != PARSER_ERR_OK) {
             goto cleanup;
         }
-        if (field.u.assign.lvalue_type != ASSIGN_STMT_LVALUE_ID) {
+        if (field.kind != STMT_ASSIGN ||
+            field.u.assign.lvalue_type != ASSIGN_STMT_LVALUE_ID) {
             perr = (struct parser_error){
                 .kind = PARSER_ERR_SYNTAX,
                 .line = tok.line,
