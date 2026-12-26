@@ -217,8 +217,8 @@ static struct parser_error parser_parse_stmt(struct parser *p,
         }
     }
 
-    /* Semicolon isn't required when parsing while statement. */
-    if (stmt->kind != STMT_WHILE) {
+    /* Semicolon isn't required when parsing while and if statement. */
+    if (stmt->kind != STMT_WHILE && stmt->kind != STMT_IF) {
         lerr = lexer_next_token(p->lexer, &tok);
         handle_lex_err(lerr);
         if (tok.type != TOKEN_SB_SEMICOLON) {
