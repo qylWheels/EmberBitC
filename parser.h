@@ -55,10 +55,7 @@ enum suffix_op {
     SUFFIX_OP_INDEX,
     SUFFIX_OP_CALL,
 };
-struct class_field {
-    const char *id;
-    struct expr e;
-};
+struct class_field;
 struct expr {
     enum expr_kind kind;
     union {
@@ -87,6 +84,10 @@ struct expr {
             } u;
         } suffix;
     } u;
+};
+struct class_field {
+    const char *id;
+    struct expr e;
 };
 
 enum stmt_kind {
