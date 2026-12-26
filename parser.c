@@ -206,6 +206,7 @@ static struct parser_error parser_parse_class_def(struct parser *p,
             goto cleanup;
         }
         if (tok.type == TOKEN_SB_RIGHT_CURLY_BRACE) {
+            (void)lexer_skip_token(p->lexer);
             break;
         }
 
