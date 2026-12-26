@@ -14,10 +14,6 @@ enum token_type {
     TOKEN_KW_FUNC,
     TOKEN_KW_RETURN,
     TOKEN_KW_PRINT,
-    TOKEN_KW_STATIC_METHODS,
-    TOKEN_KW_METHODS,
-    TOKEN_KW_INTERFACE,
-    TOKEN_KW_INTERFACES,
 
     /* Symbols */
     TOKEN_SB_LESS,
