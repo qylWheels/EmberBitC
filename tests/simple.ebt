@@ -70,3 +70,6 @@ print fibonacci(0-1,);
 print fibonacci(0,);
 print fibonacci(1,);
 print fibonacci(11,);
+
+print fibonacci(0,)==0&&fibonacci(1,)==67;
+print arr[0]>114514||arr[0]+1<10;
