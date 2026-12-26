@@ -140,10 +140,14 @@ struct func_decl {
 
 enum top_def_type {
     TOP_DEF_IMPORT,
-    TOP_DEF_STRUCT,
+    TOP_DEF_CLASS,
     TOP_DEF_FUNC,
     TOP_DEF_INTERFACE,
     TOP_DEF_STMT,
+};
+struct class_field {
+    const char *id;
+    struct expr e;
 };
 struct top_def {
     enum top_def_type type;
@@ -155,11 +159,8 @@ struct top_def {
         } import;
         struct {
             const char *id;
-            struct {
-                const char *id;
-                struct type type;
-            } *fields;
-        } struct_def;
+            struct class_field *fields;
+        } class_def;
         struct {
             struct func_decl decl;
             struct stmt *stmts;
