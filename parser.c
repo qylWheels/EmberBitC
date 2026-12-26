@@ -126,12 +126,28 @@ struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {
 
 static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def) {
-    struct stmt stmt;
+    struct lexer_error lerr;
     struct parser_error perr;
 
+    /* Take snapshot of lexer state. */
+    struct lexer_snapshot snapshot;
+    lerr = lexer_snapshot_take(p->lexer, &snapshot);
+    handle_lex_err(lerr);
+
+    /* Try to parse class definition. */
+    perr = parser_parse_class_def(p, def);
+    if (perr.kind == PARSER_ERR_OK) {
+        return perr;
+    }
+
+    /* Restore snapshot. */
+    lerr = lexer_snapshot_restore(p->lexer, &snapshot);
+    handle_lex_err(lerr);
+
+    /* Try to parse statement. */
+    struct stmt stmt;
     perr = parser_parse_stmt(p, &stmt);
     handle_parse_err(perr);
-
     def->type = TOP_DEF_STMT;
     def->u.stmt = stmt;
 
