@@ -580,7 +580,6 @@ static struct parser_error parser_parse_array_expr(struct parser *p,
     struct lexer_error lerr;
     struct token tok;
     struct parser_error perr;
-    struct expr elem;
 
     expr->kind = EXPR_ARRAY;
     expr->u.arr_elems = NULL;
