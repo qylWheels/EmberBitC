@@ -91,6 +91,10 @@ enum stmt_kind {
     STMT_WHILE,
     STMT_IF,
 };
+enum assign_stmt_lvalue_type {
+    ASSIGN_STMT_LVALUE_ID,
+    ASSIGN_STMT_LVALUE_INDEX,
+};
 struct stmt_elif {
     struct expr guard;
     struct stmt *body;
@@ -99,7 +103,11 @@ struct stmt {
     enum stmt_kind kind;
     union {
         struct {
+            enum assign_stmt_lvalue_type lvalue_type;
             const char *id;
+            union {
+                struct expr index;
+            } u;
             struct expr e;
         } assign;
         struct {
