@@ -121,6 +121,10 @@ void interpreter_print_error_msg(const struct interpreter_error *err) {
                     err->u.unbounded_id);
             break;
         }
+        case INTERPRETER_ERR_INDEX: {
+            fprintf(stderr, "Interpreter error: %s\n", err->u.index_msg);
+            break;
+        }
         case INTERPRETER_ERR_OK: {
             break;
         }
