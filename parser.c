@@ -12,6 +12,9 @@ static struct parser_error parser_parse_top_def(struct parser *p,
 
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
+/* stmts: pointer to stb_arr of stmt, *stmts must be initialized to NULL. */
+static struct parser_error parser_parse_stmt_block(struct parser *p,
+                                                   struct stmt **stmts);
 /* parser_parse_xxx_stmt() as below won't parse suffix semicolon. */
 static struct parser_error parser_parse_assign_stmt(struct parser *p,
                                                     struct stmt *stmt);
@@ -250,6 +253,55 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
     stmt->u.assign.e = expr;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_stmt_block(struct parser *p,
+                                                   struct stmt **stmts) {
+    struct token tok;
+    struct lexer_error lerr;
+
+    /* Eat '{' token. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    if (lerr.type != LEXER_ERR_OK) {
+        return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                     .line = lerr.line,
+                                     .col = lerr.col,
+                                     .u.lerr = lerr};
+    }
+    if (tok.type != TOKEN_SB_LEFT_CURLY_BRACE) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg =
+                                         "expected '{' in statement block"};
+    }
+
+    /* Parse statement block. */
+    while (true) {
+        /* Check if next token is '}', if so, eat it and break. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            arrfree(*stmts);
+            return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+        }
+        if (tok.type == TOKEN_SB_RIGHT_CURLY_BRACE) {
+            (void)lexer_skip_token(p->lexer);
+            break;
+        }
+
+        /* Parse statement. */
+        struct stmt stmt;
+        struct parser_error perr;
+        perr = parser_parse_stmt(p, &stmt);
+        if (perr.kind != PARSER_ERR_OK) {
+            arrfree(*stmts);
+            return perr;
+        }
+        arrput(*stmts, stmt);
+    }
 }
 
 static struct parser_error parser_parse_expr_stmt(struct parser *p,
@@ -671,51 +723,10 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
         }
     }
 
-    /* Eat '{' token. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    if (lerr.type != LEXER_ERR_OK) {
-        arrfree(expr->u.func.params);
-        return (struct parser_error){.kind = PARSER_ERR_LEX,
-                                     .line = lerr.line,
-                                     .col = lerr.col,
-                                     .u.lerr = lerr};
-    }
-    if (tok.type != TOKEN_SB_LEFT_CURLY_BRACE) {
-        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok.line,
-                                     .col = tok.col,
-                                     .u.msg =
-                                         "expected '{' in function expression"};
-    }
-
-    /* Parse function body. */
-    while (true) {
-        /* Check if next token is '}', if so, eat it and break. */
-        lerr = lexer_peek_token(p->lexer, &tok);
-        if (lerr.type != LEXER_ERR_OK) {
-            arrfree(expr->u.func.params);
-            arrfree(expr->u.func.stmts);
-            return (struct parser_error){.kind = PARSER_ERR_LEX,
-                                         .line = lerr.line,
-                                         .col = lerr.col,
-                                         .u.lerr = lerr};
-        }
-        if (tok.type == TOKEN_SB_RIGHT_CURLY_BRACE) {
-            (void)lexer_skip_token(p->lexer);
-            break;
-        }
-
-        /* Parse statement. */
-        struct stmt stmt;
-        struct parser_error perr;
-        perr = parser_parse_stmt(p, &stmt);
-        if (perr.kind != PARSER_ERR_OK) {
-            arrfree(expr->u.func.params);
-            arrfree(expr->u.func.stmts);
-            return perr;
-        }
-        arrput(expr->u.func.stmts, stmt);
-    }
+    /* Parse statement block. */
+    expr->u.func.stmts = NULL;
+    perr = parser_parse_stmt_block(p, &expr->u.func.stmts);
+    handle_parse_err(perr);
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
