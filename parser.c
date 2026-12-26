@@ -48,7 +48,7 @@ void parser_print_error_msg(struct parser_error *err) {
             break;
         case PARSER_ERR_SYNTAX:
             fprintf(stderr,
-                    "Parser error in line %d, col %d: invalid syntax (%s)",
+                    "Parser error in line %llu, col %llu: invalid syntax (%s)",
                     err->line, err->col, err->u.msg);
             break;
         case PARSER_ERR_OK:
