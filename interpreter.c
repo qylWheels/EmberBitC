@@ -323,46 +323,54 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     .u.msg = "lhs and rhs must both have int type"};
             }
 
-            result->type = (struct type){.type = TYPE_INT};
-
             switch (expr->u.infix.op) {
                 case INFIX_OP_ADD: {
+                    result->type = (struct type){.type = TYPE_INT};
                     result->u.i = lhs_result.u.i + rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_SUB: {
+                    result->type = (struct type){.type = TYPE_INT};
                     result->u.i = lhs_result.u.i - rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_MUL: {
+                    result->type = (struct type){.type = TYPE_INT};
                     result->u.i = lhs_result.u.i * rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_DIV: {
+                    result->type = (struct type){.type = TYPE_INT};
                     result->u.i = lhs_result.u.i / rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_LESS: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i < rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_LESS_EQUAL: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i <= rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_EQUAL: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i == rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_GREATER: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i > rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_GREATER_EQUAL: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i >= rhs_result.u.i;
                     break;
                 }
                 case INFIX_OP_NOT_EQUAL: {
+                    result->type = (struct type){.type = TYPE_BOOL};
                     result->u.b = lhs_result.u.i != rhs_result.u.i;
                     break;
                 }
