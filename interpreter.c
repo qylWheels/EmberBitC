@@ -711,6 +711,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
             break;
         }
+        case EXPR_CLASS: {
+            result->type = (struct type){.type = TYPE_CLASS};
+            result->u.class.fields = &expr->u.class_fields;
+
+            break;
+        }
         default: {
             unreachable("unknown expr kind: %d", expr->kind);
             break;

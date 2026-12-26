@@ -34,6 +34,9 @@ struct _interpreter_value {
             char ***params;
             struct stmt **stmts;
         } func;
+        struct {
+            struct class_field **fields;
+        } class;
     } u;
 };
 
