@@ -73,3 +73,25 @@ print fibonacci(11,);
 
 print fibonacci(0,)==0&&fibonacci(1,)==67;
 print arr[0]>114514||arr[0]+1<10;
+
+bubble_sort=func(arr,len,){
+    sorted=len;
+
+    while sorted>0{
+        i=0;j=1;
+        while j<sorted{
+            if arr[i]>arr[j] {
+                tmp=arr[i];
+                arr[i]=arr[j];
+                arr[j]=tmp;
+            }
+            i=i+1;
+            j=j+1;
+        }
+
+        sorted=sorted-1;
+    }
+
+    return arr;
+};
+print bubble_sort([3,5,6,2,9,1,8,4,7,],9,);
