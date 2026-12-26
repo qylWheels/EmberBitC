@@ -113,7 +113,7 @@ interpreter_find_value(struct _interpreter_env *env, const char *id) {
 void interpreter_print_error_msg(const struct interpreter_error *err) {
     switch (err->kind) {
         case INTERPRETER_ERR_TYPE: {
-            fprintf(stderr, "Interpreter type error: %s\n", err->u.msg);
+            fprintf(stderr, "Interpreter type error: %s\n", err->u.type_msg);
             break;
         }
         case INTERPRETER_ERR_UNBOUNDED: {
@@ -227,7 +227,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     if (index_result.type.type != TYPE_INT) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
-                            .u.msg = "index must be integer"};
+                            .u.type_msg = "index must be integer"};
                     }
 
                     /* Check index range. */
@@ -307,7 +307,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 if (guard_result.type.type != TYPE_BOOL) {
                     return (struct interpreter_error){
                         .kind = INTERPRETER_ERR_TYPE,
-                        .u.msg = "while guard must be bool"};
+                        .u.type_msg = "while guard must be bool"};
                 }
                 if (!guard_result.u.b) {
                     break;
@@ -346,7 +346,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             }
             if (if_guard_result.type.type != TYPE_BOOL) {
                 return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
-                                                  .u.msg =
+                                                  .u.type_msg =
                                                       "if guard must be bool"};
             }
             if (if_guard_result.u.b) {
@@ -378,7 +378,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 if (elif_guard_result.type.type != TYPE_BOOL) {
                     return (struct interpreter_error){
                         .kind = INTERPRETER_ERR_TYPE,
-                        .u.msg = "elif guard must be bool"};
+                        .u.type_msg = "elif guard must be bool"};
                 }
                 if (!elif_guard_result.u.b) {
                     continue;
@@ -506,13 +506,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                               rhs_result.type.type != TYPE_INT)) {
                 return (struct interpreter_error){
                     .kind = INTERPRETER_ERR_TYPE,
-                    .u.msg = "lhs and rhs must both have int type"};
+                    .u.type_msg = "lhs and rhs must both have int type"};
             }
             if (is_bool_op && (lhs_result.type.type != TYPE_BOOL ||
                                rhs_result.type.type != TYPE_BOOL)) {
                 return (struct interpreter_error){
                     .kind = INTERPRETER_ERR_TYPE,
-                    .u.msg = "lhs and rhs must both have bool type"};
+                    .u.type_msg = "lhs and rhs must both have bool type"};
             }
 
             switch (expr->u.infix.op) {
@@ -607,7 +607,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         index_result.type.type != TYPE_INT) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
-                            .u.msg = "not a valid index expression"};
+                            .u.type_msg = "not a valid index expression"};
                     }
 
                     /* Check index range. */
@@ -636,7 +636,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (func_val.type.type != TYPE_FUNC) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
-                            .u.msg = "not a valid function expression"};
+                            .u.type_msg = "not a valid function expression"};
                     }
 
                     /* Evaluate arguments. */
@@ -658,7 +658,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         arrlenu(*func_val.u.func.params)) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
-                            .u.msg = "argument count does not match"};
+                            .u.type_msg = "argument count does not match"};
                     }
 
                     /* Create a child environment. */

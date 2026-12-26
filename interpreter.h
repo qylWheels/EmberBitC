@@ -17,7 +17,7 @@ enum interpreter_error_kind {
 struct interpreter_error {
     enum interpreter_error_kind kind;
     union {
-        const char *msg;
+        const char *type_msg;
         const char *unbounded_id;
         const char *return_msg;
         const char *index_msg;
