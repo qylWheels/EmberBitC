@@ -18,13 +18,13 @@ void lexer_print_error_msg(struct lexer_error *err) {
 
     switch (err->type) {
         case LEXER_ERR_EOF:
-            fprintf(stderr, "Lexer error in line %d, col %d: EOF", err->line,
-                    err->col);
+            fprintf(stderr, "Lexer error in line %llu, col %llu: EOF",
+                    err->line, err->col);
             break;
         case LEXER_ERR_INVALID_TOKEN:
-            fprintf(stderr, "Lexer error in line %d, col %d: invalid token %s",
-                    err->line, err->col,
-                    strpool_get(&pool, err->start, err->end));
+            fprintf(
+                stderr, "Lexer error in line %llu, col %llu: invalid token %s",
+                err->line, err->col, strpool_get(&pool, err->start, err->end));
             break;
         case LEXER_ERR_OK:
             break; /* No Error. */
