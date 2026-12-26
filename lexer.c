@@ -68,6 +68,8 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(l->_symbols,
           ">=", ((struct _symbol_info){2, TOKEN_SB_GREATER_EQUAL}));
     shput(l->_symbols, "!=", ((struct _symbol_info){2, TOKEN_SB_NOT_EQUAL}));
+    shput(l->_symbols, "||", ((struct _symbol_info){2, TOKEN_SB_DOUBLE_OR}));
+    shput(l->_symbols, "&&", ((struct _symbol_info){2, TOKEN_SB_DOUBLE_AND}));
     shput(l->_symbols, "::", ((struct _symbol_info){2, TOKEN_SB_DOUBLE_COLON}));
     shput(l->_symbols, "->", ((struct _symbol_info){2, TOKEN_SB_ARROW}));
     shput(l->_symbols, "<", ((struct _symbol_info){1, TOKEN_SB_LESS}));
