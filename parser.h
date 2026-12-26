@@ -18,6 +18,7 @@ enum expr_kind {
     EXPR_SUFFIX,
     EXPR_FUNC,
     EXPR_CALL,
+    EXPR_CLASS,
     EXPR_GET_MEMBER,
     EXPR_GET_MEMBER_OF_PTR,
     EXPR_GET_STATIC_METHOD,
@@ -54,6 +55,10 @@ enum suffix_op {
     SUFFIX_OP_INDEX,
     SUFFIX_OP_CALL,
 };
+struct class_field {
+    const char *id;
+    struct expr e;
+};
 struct expr {
     enum expr_kind kind;
     union {
@@ -64,6 +69,7 @@ struct expr {
             const char **params;
             struct stmt *stmts;
         } func;
+        struct class_field *class_fields;
         struct {
             enum prefix_op op;
             struct expr *e;
@@ -140,14 +146,9 @@ struct func_decl {
 
 enum top_def_type {
     TOP_DEF_IMPORT,
-    TOP_DEF_CLASS,
     TOP_DEF_FUNC,
     TOP_DEF_INTERFACE,
     TOP_DEF_STMT,
-};
-struct class_field {
-    const char *id;
-    struct expr e;
 };
 struct top_def {
     enum top_def_type type;
@@ -157,10 +158,6 @@ struct top_def {
                 const char *part;
             } *parts;
         } import;
-        struct {
-            const char *id;
-            struct class_field *fields;
-        } class_def;
         struct {
             struct func_decl decl;
             struct stmt *stmts;

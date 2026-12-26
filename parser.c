@@ -9,8 +9,6 @@
 
 static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def);
-static struct parser_error parser_parse_class_def(struct parser *p,
-                                                  struct top_def *def);
 
 static struct parser_error parser_parse_stmt(struct parser *p,
                                              struct stmt *stmt);
@@ -33,6 +31,8 @@ static struct parser_error parser_parse_array_expr(struct parser *p,
                                                    struct expr *expr);
 static struct parser_error parser_parse_func_expr(struct parser *p,
                                                   struct expr *expr);
+static struct parser_error parser_parse_class_expr(struct parser *p,
+                                                   struct expr *expr);
 
 #define handle_lex_err(lerr)                                                   \
     if (lerr.type != LEXER_ERR_OK) {                                           \
@@ -126,25 +126,9 @@ struct parser_error parser_parse(struct parser *p, struct top_def **top_defs) {
 
 static struct parser_error parser_parse_top_def(struct parser *p,
                                                 struct top_def *def) {
-    struct lexer_error lerr;
     struct parser_error perr;
 
-    /* Take snapshot of lexer state. */
-    struct lexer_snapshot snapshot;
-    lerr = lexer_snapshot_take(p->lexer, &snapshot);
-    handle_lex_err(lerr);
-
-    /* Try to parse class definition. */
-    perr = parser_parse_class_def(p, def);
-    if (perr.kind == PARSER_ERR_OK) {
-        return perr;
-    }
-
-    /* Restore snapshot. */
-    lerr = lexer_snapshot_restore(p->lexer, &snapshot);
-    handle_lex_err(lerr);
-
-    /* Try to parse statement. */
+    /* Parse statement. */
     struct stmt stmt;
     perr = parser_parse_stmt(p, &stmt);
     handle_parse_err(perr);
@@ -152,88 +136,6 @@ static struct parser_error parser_parse_top_def(struct parser *p,
     def->u.stmt = stmt;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
-}
-
-static struct parser_error parser_parse_class_def(struct parser *p,
-                                                  struct top_def *def) {
-    struct lexer_error lerr;
-    struct token tok;
-    struct parser_error perr;
-
-    def->type = TOP_DEF_CLASS;
-    def->u.class_def.fields = NULL;
-
-    /* Parse 'class' keyword. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    if (tok.type != TOKEN_KW_CLASS) {
-        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok.line,
-                                     .col = tok.col,
-                                     .u.msg = "expected class keyword"};
-    }
-
-    /* Parse class name. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    if (tok.type != TOKEN_ID) {
-        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok.line,
-                                     .col = tok.col,
-                                     .u.msg = "expected class name"};
-    }
-    def->u.class_def.id = strpool_get(&p->strpool, tok.start, tok.end);
-
-    /* Eat '{' token. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    if (tok.type != TOKEN_SB_LEFT_CURLY_BRACE) {
-        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok.line,
-                                     .col = tok.col,
-                                     .u.msg = "expected '{' token"};
-    }
-
-    /* Parse class body. */
-    while (true) {
-        /* If next token is '}', then we have reached the end of class body. */
-        lerr = lexer_peek_token(p->lexer, &tok);
-        if (lerr.type != LEXER_ERR_OK) {
-            perr = (struct parser_error){.kind = PARSER_ERR_LEX,
-                                         .line = lerr.line,
-                                         .col = lerr.col,
-                                         .u.lerr = lerr};
-            goto cleanup;
-        }
-        if (tok.type == TOKEN_SB_RIGHT_CURLY_BRACE) {
-            (void)lexer_skip_token(p->lexer);
-            break;
-        }
-
-        /* Parse one class field. */
-        struct stmt field;
-        perr = parser_parse_assign_stmt(p, &field);
-        if (perr.kind != PARSER_ERR_OK) {
-            goto cleanup;
-        }
-        if (field.u.assign.lvalue_type != ASSIGN_STMT_LVALUE_ID) {
-            perr = (struct parser_error){
-                .kind = PARSER_ERR_SYNTAX,
-                .line = tok.line,
-                .col = tok.col,
-                .u.msg = "expected '<id> = <expr>' for class field"};
-            goto cleanup;
-        }
-        arrput(def->u.class_def.fields,
-               ((struct class_field){.id = field.u.assign.id,
-                                     .e = field.u.assign.e}));
-    }
-
-    return (struct parser_error){.kind = PARSER_ERR_OK};
-
-cleanup:
-    arrfree(def->u.class_def.fields);
-    return perr;
 }
 
 static struct parser_error parser_parse_stmt(struct parser *p,
@@ -643,6 +545,12 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 
             break;
         }
+        case TOKEN_KW_CLASS: {
+            perr = parser_parse_class_expr(p, expr);
+            handle_parse_err(perr);
+
+            break;
+        }
         case TOKEN_SB_LEFT_SQUARE_BRACKET: {
             perr = parser_parse_array_expr(p, expr);
             handle_parse_err(perr);
@@ -1030,4 +938,75 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
     handle_parse_err(perr);
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_class_expr(struct parser *p,
+                                                   struct expr *expr) {
+    struct lexer_error lerr;
+    struct token tok;
+    struct parser_error perr;
+
+    expr->kind = EXPR_CLASS;
+    expr->u.class_fields = NULL;
+
+    /* Parse 'class' keyword. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_KW_CLASS) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg = "expected class keyword"};
+    }
+
+    /* Eat '{' token. */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_SB_LEFT_CURLY_BRACE) {
+        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                     .line = tok.line,
+                                     .col = tok.col,
+                                     .u.msg = "expected '{' token"};
+    }
+
+    /* Parse class body. */
+    while (true) {
+        /* If next token is '}', then we have reached the end of class body. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            perr = (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+            goto cleanup;
+        }
+        if (tok.type == TOKEN_SB_RIGHT_CURLY_BRACE) {
+            (void)lexer_skip_token(p->lexer);
+            break;
+        }
+
+        /* Parse one class field. */
+        struct stmt field;
+        perr = parser_parse_assign_stmt(p, &field);
+        if (perr.kind != PARSER_ERR_OK) {
+            goto cleanup;
+        }
+        if (field.u.assign.lvalue_type != ASSIGN_STMT_LVALUE_ID) {
+            perr = (struct parser_error){
+                .kind = PARSER_ERR_SYNTAX,
+                .line = tok.line,
+                .col = tok.col,
+                .u.msg = "expected '<id> = <expr>' for class field"};
+            goto cleanup;
+        }
+        arrput(expr->u.class_fields,
+               ((struct class_field){.id = field.u.assign.id,
+                                     .e = field.u.assign.e}));
+    }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+
+cleanup:
+    arrfree(expr->u.class_fields);
+    return perr;
 }
