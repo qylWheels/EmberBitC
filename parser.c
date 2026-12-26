@@ -465,7 +465,7 @@ static struct parser_error parser_parse_if_stmt(struct parser *p,
 
 cleanup:
     arrfree(stmt->u.if_.then_body);
-    for (size_t i = 0; i < arrlen(stmt->u.if_.elifs); i++) {
+    for (size_t i = 0; i < arrlenu(stmt->u.if_.elifs); i++) {
         arrfree(stmt->u.if_.elifs[i].body);
     }
     arrfree(stmt->u.if_.elifs);
