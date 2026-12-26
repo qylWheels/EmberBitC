@@ -24,6 +24,7 @@ struct interpreter_error {
 struct _interpreter_value {
     struct type type;
     union {
+        bool b;
         int64_t i;
         struct _interpreter_value *arr;
         struct {

@@ -27,6 +27,10 @@ interpreter_clone_value(struct _interpreter_value *value) {
         case TYPE_NIL: {
             return (struct _interpreter_value){.type = value->type};
         }
+        case TYPE_BOOL: {
+            return (struct _interpreter_value){.type = value->type,
+                                               .u = value->u};
+        }
         case TYPE_INT: {
             return (struct _interpreter_value){.type = value->type,
                                                .u = value->u};
@@ -58,6 +62,10 @@ static void interpreter_print_value(struct _interpreter_value *value) {
     switch (value->type.type) {
         case TYPE_NIL: {
             printf("<nil>");
+            break;
+        }
+        case TYPE_BOOL: {
+            printf("%s", value->u.b ? "true" : "false");
             break;
         }
         case TYPE_INT: {
@@ -332,6 +340,30 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 }
                 case INFIX_OP_DIV: {
                     result->u.i = lhs_result.u.i / rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_LESS: {
+                    result->u.b = lhs_result.u.i < rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_LESS_EQUAL: {
+                    result->u.b = lhs_result.u.i <= rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_EQUAL: {
+                    result->u.b = lhs_result.u.i == rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_GREATER: {
+                    result->u.b = lhs_result.u.i > rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_GREATER_EQUAL: {
+                    result->u.b = lhs_result.u.i >= rhs_result.u.i;
+                    break;
+                }
+                case INFIX_OP_NOT_EQUAL: {
+                    result->u.b = lhs_result.u.i != rhs_result.u.i;
                     break;
                 }
                 default: {

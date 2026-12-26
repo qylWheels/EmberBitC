@@ -3,6 +3,7 @@
 
 enum type_kind {
     TYPE_NIL,
+    TYPE_BOOL,
     TYPE_INT,
     TYPE_ARRAY,
     TYPE_FUNC,
