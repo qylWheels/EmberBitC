@@ -204,8 +204,56 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 return err;
             }
 
-            /* Add to environment, modify any existing binding. */
-            shput(env->env, stmt->u.assign.id, result);
+            switch (stmt->u.assign.lvalue_type) {
+                case ASSIGN_STMT_LVALUE_INDEX: {
+                    /* Find value of id. */
+                    struct _interpreter_value *id_value =
+                        interpreter_find_value(env, stmt->u.assign.id);
+                    if (id_value == NULL) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_UNBOUNDED,
+                            .u.unbounded_id = stmt->u.assign.id};
+                    }
+
+                    /* Evaluate index expression. */
+                    struct _interpreter_value index_result;
+                    err = interpreter_eval_expr(interp, &stmt->u.assign.u.index,
+                                                env, &index_result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+
+                    /* Check index type. */
+                    if (index_result.type.type != TYPE_INT) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_TYPE,
+                            .u.msg = "index must be integer"};
+                    }
+
+                    /* Check index range. */
+                    if (index_result.u.i < 0 ||
+                        index_result.u.i >= (int64_t)arrlenu(id_value->u.arr)) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INDEX,
+                            .u.index_msg = "index out of range"};
+                    }
+
+                    /* Set array element. */
+                    id_value->u.arr[index_result.u.i] = result;
+
+                    break;
+                }
+                case ASSIGN_STMT_LVALUE_ID: {
+                    /* Add to environment, modify any existing binding. */
+                    shput(env->env, stmt->u.assign.id, result);
+
+                    break;
+                }
+                default: {
+                    unimplemented();
+                    break;
+                }
+            }
 
             break;
         }
