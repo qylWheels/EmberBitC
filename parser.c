@@ -299,6 +299,8 @@ static struct parser_error parser_parse_stmt_block(struct parser *p,
         }
         arrput(*stmts, stmt);
     }
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
 }
 
 static struct parser_error parser_parse_expr_stmt(struct parser *p,
