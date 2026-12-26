@@ -11,6 +11,7 @@ enum interpreter_error_kind {
     INTERPRETER_ERR_TYPE,
     INTERPRETER_ERR_UNBOUNDED,
     INTERPRETER_ERR_RETURN,
+    INTERPRETER_ERR_INDEX,
 };
 
 struct interpreter_error {
@@ -19,6 +20,7 @@ struct interpreter_error {
         const char *msg;
         const char *unbounded_id;
         const char *return_msg;
+        const char *index_msg;
     } u;
 };
 

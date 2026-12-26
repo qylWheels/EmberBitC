@@ -438,6 +438,14 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             .u.msg = "not a valid index expression"};
                     }
 
+                    /* Check index range. */
+                    if (index_result.u.i < 0 ||
+                        index_result.u.i >= arrlenu(expr_val.u.arr)) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INDEX,
+                            .u.index_msg = "array index out of range"};
+                    }
+
                     /* Get array element. */
                     struct _interpreter_value *val =
                         &expr_val.u.arr[index_result.u.i];
