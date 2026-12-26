@@ -209,15 +209,17 @@ static struct parser_error parser_parse_stmt(struct parser *p,
         }
     }
 
-    /* Semicolon. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    if (tok.type != TOKEN_SB_SEMICOLON) {
-        return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                     .line = tok.line,
-                                     .col = tok.col,
-                                     .u.msg =
-                                         "expected semicolon after statement"};
+    /* Semicolon isn't required when parsing while statement. */
+    if (stmt->kind != STMT_WHILE) {
+        lerr = lexer_next_token(p->lexer, &tok);
+        handle_lex_err(lerr);
+        if (tok.type != TOKEN_SB_SEMICOLON) {
+            return (struct parser_error){
+                .kind = PARSER_ERR_SYNTAX,
+                .line = tok.line,
+                .col = tok.col,
+                .u.msg = "expected semicolon after statement"};
+        }
     }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
