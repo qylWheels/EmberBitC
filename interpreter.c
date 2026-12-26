@@ -180,7 +180,7 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
             break;
         }
         default: {
-            abort();
+            unimplemented();
             break;
         }
     }
@@ -420,7 +420,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             break;
         }
         default: {
-            abort();
+            unimplemented();
             break;
         }
     }
