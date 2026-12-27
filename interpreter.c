@@ -723,10 +723,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             .u.index_msg = "array index out of range"};
                     }
 
-                    /* Get array element. */
+                    /* Get array element. Don't clone it. */
                     struct _interpreter_value *val =
                         expr_val->u.arr[index_result->u.i];
-                    *result = interpreter_clone_value(interp, val);
+                    *result = val;
 
                     break;
                 }
