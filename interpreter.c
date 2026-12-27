@@ -530,12 +530,14 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 return err;
             }
 
-            /* Evaluate rhs. */
+            /* Evaluate rhs. Field access doesn't need this step. */
             struct _interpreter_value *rhs_result;
-            err = interpreter_eval_expr(interp, expr->u.infix.rhs, env,
-                                        &rhs_result);
-            if (err.kind != INTERPRETER_ERR_OK) {
-                return err;
+            if (expr->u.infix.op != INFIX_OP_GET_MEMBER) {
+                err = interpreter_eval_expr(interp, expr->u.infix.rhs, env,
+                                            &rhs_result);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
+                }
             }
 
             int op = expr->u.infix.op;
@@ -622,6 +624,28 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 case INFIX_OP_OR: {
                     (*result)->type = (struct type){.type = TYPE_BOOL};
                     (*result)->u.b = lhs_result->u.b || rhs_result->u.b;
+                    break;
+                }
+                case INFIX_OP_GET_MEMBER: {
+                    /* Rhs must be a identifier. */
+                    if (expr->u.infix.rhs->kind != EXPR_ID) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_FIELD,
+                            .u.field_msg = "field must be an identifier"};
+                    }
+
+                    /* Find field. */
+                    struct _interpreter_value *field_result = shgetp_null(
+                        lhs_result->u.object.fields, expr->u.infix.rhs->u.id);
+                    if (field_result == NULL) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_FIELD,
+                            .u.field_msg = "field not found"};
+                    }
+
+                    /* Set result. */
+                    *result = interpreter_clone_value(interp, field_result);
+
                     break;
                 }
                 default: {
