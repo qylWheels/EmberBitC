@@ -100,6 +100,7 @@ enum stmt_kind {
 enum assign_stmt_lvalue_type {
     ASSIGN_STMT_LVALUE_ID,
     ASSIGN_STMT_LVALUE_INDEX,
+    ASSIGN_STMT_LVALUE_MEMBER,
 };
 struct stmt_elif {
     struct expr guard;
@@ -113,6 +114,7 @@ struct stmt {
             const char *id;
             union {
                 struct expr index;
+                const char *field_id;
             } u;
             struct expr e;
         } assign;

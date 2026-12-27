@@ -288,6 +288,28 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
 
             break;
         }
+        case TOKEN_SB_DOT: {
+            stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_MEMBER;
+
+            /* Skip '.' token. */
+            (void)lexer_skip_token(p->lexer);
+
+            /* Parse field identifier. */
+            struct token field_id;
+            lerr = lexer_next_token(p->lexer, &field_id);
+            handle_lex_err(lerr);
+            if (field_id.type != TOKEN_ID) {
+                return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
+                                             .line = field_id.line,
+                                             .col = field_id.col,
+                                             .u.msg =
+                                                 "expected field identifier"};
+            }
+            stmt->u.assign.u.field_id = strpool_get(
+                &p->strpool, field_id.u.id_start, field_id.u.id_end);
+
+            break;
+        }
         default: {
             /* Trivial case. */
 
