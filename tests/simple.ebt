@@ -138,5 +138,5 @@ print stu.get_name();
 
 stu.set_name(class {},);
 stu.set_age(10,);
-print stu.get_age();
 print stu.get_name();
+print stu.get_age();
