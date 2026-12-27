@@ -93,7 +93,7 @@ static void interpreter_print_value(struct _interpreter_value *value) {
             break;
         }
         case TYPE_FUNC: {
-            printf("<function>");
+            printf("<function at %p>", value);
             break;
         }
         case TYPE_OBJECT: {
