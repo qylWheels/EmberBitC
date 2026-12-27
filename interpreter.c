@@ -292,6 +292,36 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
 
                     break;
                 }
+                case ASSIGN_STMT_LVALUE_MEMBER: {
+                    /* Find value of object. */
+                    struct _interpreter_value *obj_value =
+                        interpreter_find_value(env, stmt->u.assign.id);
+                    if (obj_value == NULL) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_UNBOUNDED,
+                            .u.unbounded_id = stmt->u.assign.id};
+                    }
+                    if (obj_value->type.type != TYPE_OBJECT) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_TYPE,
+                            .u.type_msg = "expected object"};
+                    }
+
+                    /* Find field. */
+                    int64_t idx = shgeti(obj_value->u.object.fields,
+                                         stmt->u.assign.u.field_id);
+                    if (idx == -1) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_FIELD,
+                            .u.field_msg = "field not found"};
+                    }
+
+                    /* Set field value. */
+                    obj_value->u.object.fields[idx].value =
+                        interpreter_clone_value(interp, result);
+
+                    break;
+                }
                 default: {
                     unimplemented();
                     break;
