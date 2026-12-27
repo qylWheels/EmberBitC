@@ -20,7 +20,6 @@ enum expr_kind {
     EXPR_CALL,
     EXPR_CLASS,
     EXPR_GET_MEMBER,
-    EXPR_GET_MEMBER_OF_PTR,
     EXPR_GET_STATIC_METHOD,
 };
 enum prefix_op {
