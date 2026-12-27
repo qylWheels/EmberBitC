@@ -355,12 +355,13 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             break;
         }
         case STMT_RETURN: {
-            /* Evaluate expression. */
+            /* Evaluate and clone expression. */
             struct _interpreter_value *result;
             err = interpreter_eval_expr(interp, &stmt->u.ret, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
+            result = interpreter_clone_value(interp, result);
 
             /* Set return value. */
             *ret = true;
