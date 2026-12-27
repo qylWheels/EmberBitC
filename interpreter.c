@@ -635,13 +635,15 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
 
                     /* Find field. */
-                    struct _interpreter_value *field_result = shgetp_null(
-                        lhs_result->u.object.fields, expr->u.infix.rhs->u.id);
-                    if (field_result == NULL) {
+                    int idx = shgeti(lhs_result->u.object.fields,
+                                     expr->u.infix.rhs->u.id);
+                    if (idx == -1) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_FIELD,
                             .u.field_msg = "field not found"};
                     }
+                    struct _interpreter_value *field_result =
+                        lhs_result->u.object.fields[idx].value;
 
                     /* Set result. */
                     *result = interpreter_clone_value(interp, field_result);
