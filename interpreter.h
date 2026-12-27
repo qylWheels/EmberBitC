@@ -35,8 +35,15 @@ struct _interpreter_value {
             struct stmt **stmts;
         } func;
         struct {
+            /* Points to class fields array in AST. */
             struct class_field **fields;
         } class;
+        struct {
+            struct {
+                const char *key;                 /* Field name. */
+                struct _interpreter_value value; /* Field value. */
+            } *fields;
+        } object;
     } u;
 };
 

@@ -626,77 +626,114 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case SUFFIX_OP_CALL: {
-                    /* Evaluate function. */
-                    struct _interpreter_value func_val;
+                    /* Evaluate base. */
+                    struct _interpreter_value base_val;
                     err = interpreter_eval_expr(interp, expr->u.suffix.e, env,
-                                                &func_val);
+                                                &base_val);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
-                    if (func_val.type.type != TYPE_FUNC) {
+                    if (base_val.type.type != TYPE_FUNC &&
+                        base_val.type.type != TYPE_CLASS) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "not a valid function expression"};
+                            .u.type_msg = "not a valid callable expression"};
                     }
 
-                    /* Evaluate arguments. */
-                    struct _interpreter_value *args = NULL;
-                    for (uint64_t i = 0; i < arrlenu(expr->u.suffix.u.args);
-                         i++) {
-                        struct _interpreter_value arg;
-                        err = interpreter_eval_expr(
-                            interp, &expr->u.suffix.u.args[i], env, &arg);
-                        if (err.kind != INTERPRETER_ERR_OK) {
+                    switch (base_val.type.type) {
+                        case TYPE_FUNC: {
+                            /* Evaluate arguments. */
+                            struct _interpreter_value *args = NULL;
+                            for (uint64_t i = 0;
+                                 i < arrlenu(expr->u.suffix.u.args); i++) {
+                                struct _interpreter_value arg;
+                                err = interpreter_eval_expr(
+                                    interp, &expr->u.suffix.u.args[i], env,
+                                    &arg);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    arrfree(args);
+                                    return err;
+                                }
+                                arrput(args, arg);
+                            }
+
+                            /* Check argument count. */
+                            if (arrlenu(expr->u.suffix.u.args) !=
+                                arrlenu(*base_val.u.func.params)) {
+                                return (struct interpreter_error){
+                                    .kind = INTERPRETER_ERR_TYPE,
+                                    .u.type_msg =
+                                        "argument count does not match"};
+                            }
+
+                            /* Create a child environment. */
+                            struct _interpreter_env child_env = {
+                                .parent = env, .children = NULL, .env = NULL};
+                            for (size_t i = 0;
+                                 i < arrlenu(expr->u.suffix.u.args); i++) {
+                                shput(child_env.env,
+                                      (*base_val.u.func.params)[i], args[i]);
+                            }
+                            arrpush(env->children, child_env);
+
+                            /* Evaluate function body in child environment. */
+                            bool ret = false;
+                            for (size_t i = 0;
+                                 i < arrlenu(*base_val.u.func.stmts); i++) {
+                                err = interpreter_eval_stmt(
+                                    interp, &((*base_val.u.func.stmts)[i]),
+                                    &child_env, &ret, result);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    return err;
+                                }
+                                if (ret) {
+                                    break;
+                                }
+                            }
+
+                            /* If no return statement, set result to nil. */
+                            if (!ret) {
+                                *result = (struct _interpreter_value){
+                                    .type = (struct type){.type = TYPE_NIL}};
+                            }
+
+                            /* Remove child environment from parent env. */
+                            arrpop(env->children);
+
+                            /* Free arguments. */
                             arrfree(args);
-                            return err;
+
+                            break;
                         }
-                        arrput(args, arg);
-                    }
+                        case TYPE_CLASS: {
+                            /* TODO: Call constructor. */
 
-                    /* Check argument count. */
-                    if (arrlenu(expr->u.suffix.u.args) !=
-                        arrlenu(*func_val.u.func.params)) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "argument count does not match"};
-                    }
+                            result->type = (struct type){.type = TYPE_OBJECT};
+                            result->u.object.fields = NULL;
 
-                    /* Create a child environment. */
-                    struct _interpreter_env child_env = {
-                        .parent = env, .children = NULL, .env = NULL};
-                    for (size_t i = 0; i < arrlenu(expr->u.suffix.u.args);
-                         i++) {
-                        shput(child_env.env, (*func_val.u.func.params)[i],
-                              args[i]);
-                    }
-                    arrpush(env->children, child_env);
+                            /* Set object fields to default values that user
+                             * defined. */
+                            for (size_t i = 0;
+                                 i < arrlenu(*base_val.u.class.fields); i++) {
+                                struct _interpreter_value field_default_val;
+                                err = interpreter_eval_expr(
+                                    interp, &(*base_val.u.class.fields)[i].e,
+                                    env, &field_default_val);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    return err;
+                                }
+                                shput(result->u.object.fields,
+                                      (*base_val.u.class.fields)[i].id,
+                                      field_default_val);
+                            }
 
-                    /* Evaluate function body in child environment. */
-                    bool ret = false;
-                    for (size_t i = 0; i < arrlenu(*func_val.u.func.stmts);
-                         i++) {
-                        err = interpreter_eval_stmt(
-                            interp, &((*func_val.u.func.stmts)[i]), &child_env,
-                            &ret, result);
-                        if (err.kind != INTERPRETER_ERR_OK) {
-                            return err;
+                            break;
                         }
-                        if (ret) {
+                        default: {
+                            unreachable();
                             break;
                         }
                     }
-
-                    /* If no return statement, set result to nil. */
-                    if (!ret) {
-                        *result = (struct _interpreter_value){
-                            .type = (struct type){.type = TYPE_NIL}};
-                    }
-
-                    /* Remove child environment from parent env. */
-                    arrpop(env->children);
-
-                    /* Free arguments. */
-                    arrfree(args);
 
                     break;
                 }

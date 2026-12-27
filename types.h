@@ -8,6 +8,7 @@ enum type_kind {
     TYPE_ARRAY,
     TYPE_FUNC,
     TYPE_CLASS,
+    TYPE_OBJECT,
 };
 struct type {
     enum type_kind type;
