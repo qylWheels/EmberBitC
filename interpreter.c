@@ -749,6 +749,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         case TYPE_FUNC: {
                             /* Evaluate arguments. */
                             struct _interpreter_value **args = NULL;
+                            /* If is member access expression, add the object to
+                             * first argument. */
+                            if (expr->u.suffix.e->u.infix.op ==
+                                INFIX_OP_GET_MEMBER) {
+                                arrput(args, base_val);
+                            }
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
                                 struct _interpreter_value *arg;
