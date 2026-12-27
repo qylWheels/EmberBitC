@@ -14,11 +14,11 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_env *env, bool *ret,
-                      struct _interpreter_value *retval);
+                      struct _interpreter_value **retval);
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_env *env,
-                      struct _interpreter_value *result);
+                      struct _interpreter_value **result);
 
 /* Clone. */
 static struct _interpreter_value *
@@ -223,14 +223,14 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_env *env, bool *ret,
-                      struct _interpreter_value *retval) {
+                      struct _interpreter_value **retval) {
     struct interpreter_error err;
     switch (stmt->kind) {
         case STMT_ASSIGN: {
             /* Evaluate expression. */
-            struct _interpreter_value *result =
-                objpool_get(&interp->_value_pool);
-            err = interpreter_eval_expr(interp, &stmt->u.assign.e, env, result);
+            struct _interpreter_value *result;
+            err =
+                interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
@@ -247,7 +247,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
 
                     /* Evaluate index expression. */
-                    struct _interpreter_value index_result;
+                    struct _interpreter_value *index_result;
                     err = interpreter_eval_expr(interp, &stmt->u.assign.u.index,
                                                 env, &index_result);
                     if (err.kind != INTERPRETER_ERR_OK) {
@@ -255,22 +255,23 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
 
                     /* Check index type. */
-                    if (index_result.type.type != TYPE_INT) {
+                    if (index_result->type.type != TYPE_INT) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
                             .u.type_msg = "index must be integer"};
                     }
 
                     /* Check index range. */
-                    if (index_result.u.i < 0 ||
-                        index_result.u.i >= (int64_t)arrlenu(id_value->u.arr)) {
+                    if (index_result->u.i < 0 ||
+                        index_result->u.i >=
+                            (int64_t)arrlenu(id_value->u.arr)) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_INDEX,
                             .u.index_msg = "index out of range"};
                     }
 
                     /* Set array element. */
-                    id_value->u.arr[index_result.u.i] = result;
+                    id_value->u.arr[index_result->u.i] = result;
 
                     break;
                 }
@@ -290,7 +291,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
         }
         case STMT_EXPR: {
             /* Evaluate expression. */
-            struct _interpreter_value result;
+            struct _interpreter_value *result;
             err = interpreter_eval_expr(interp, &stmt->u.expr.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
@@ -300,21 +301,21 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
         }
         case STMT_PRINT: {
             /* Evaluate expression. */
-            struct _interpreter_value result;
+            struct _interpreter_value *result;
             err = interpreter_eval_expr(interp, &stmt->u.print.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
 
             /* Print result. */
-            interpreter_print_value(&result);
+            interpreter_print_value(result);
             printf("\n");
 
             break;
         }
         case STMT_RETURN: {
             /* Evaluate expression. */
-            struct _interpreter_value result;
+            struct _interpreter_value *result;
             err = interpreter_eval_expr(interp, &stmt->u.ret, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
@@ -329,18 +330,18 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
         case STMT_WHILE: {
             while (true) {
                 /* Evaluate guard expression. */
-                struct _interpreter_value guard_result;
+                struct _interpreter_value *guard_result;
                 err = interpreter_eval_expr(interp, &stmt->u.while_.guard, env,
                                             &guard_result);
                 if (err.kind != INTERPRETER_ERR_OK) {
                     return err;
                 }
-                if (guard_result.type.type != TYPE_BOOL) {
+                if (guard_result->type.type != TYPE_BOOL) {
                     return (struct interpreter_error){
                         .kind = INTERPRETER_ERR_TYPE,
                         .u.type_msg = "while guard must be bool"};
                 }
-                if (!guard_result.u.b) {
+                if (!guard_result->u.b) {
                     break;
                 }
 
@@ -369,18 +370,18 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             /* XXX: We won't create child environment in if statement. */
 
             /* Evaluate if-guard expression. */
-            struct _interpreter_value if_guard_result;
+            struct _interpreter_value *if_guard_result;
             err = interpreter_eval_expr(interp, &stmt->u.if_.guard, env,
                                         &if_guard_result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
-            if (if_guard_result.type.type != TYPE_BOOL) {
+            if (if_guard_result->type.type != TYPE_BOOL) {
                 return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
                                                   .u.type_msg =
                                                       "if guard must be bool"};
             }
-            if (if_guard_result.u.b) {
+            if (if_guard_result->u.b) {
                 /* Evaluate then-body. */
                 for (size_t i = 0; i < arrlenu(stmt->u.if_.then_body); i++) {
                     err = interpreter_eval_stmt(
@@ -400,18 +401,18 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             bool executed = false;
             for (size_t i = 0; i < arrlenu(stmt->u.if_.elifs); i++) {
                 /* Evaluate elif-guard expression. */
-                struct _interpreter_value elif_guard_result;
+                struct _interpreter_value *elif_guard_result;
                 err = interpreter_eval_expr(interp, &stmt->u.if_.elifs[i].guard,
                                             env, &elif_guard_result);
                 if (err.kind != INTERPRETER_ERR_OK) {
                     return err;
                 }
-                if (elif_guard_result.type.type != TYPE_BOOL) {
+                if (elif_guard_result->type.type != TYPE_BOOL) {
                     return (struct interpreter_error){
                         .kind = INTERPRETER_ERR_TYPE,
                         .u.type_msg = "elif guard must be bool"};
                 }
-                if (!elif_guard_result.u.b) {
+                if (!elif_guard_result->u.b) {
                     continue;
                 }
 
@@ -462,16 +463,18 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
 static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_env *env,
-                      struct _interpreter_value *result) {
+                      struct _interpreter_value **result) {
     struct interpreter_error err;
     switch (expr->kind) {
         case EXPR_NIL: {
-            result->type = (struct type){.type = TYPE_NIL};
+            *result = objpool_get(&interp->_value_pool);
+            (*result)->type = (struct type){.type = TYPE_NIL};
             break;
         }
         case EXPR_INT_LIT: {
-            result->type = (struct type){.type = TYPE_INT};
-            result->u.i = expr->u.i;
+            *result = objpool_get(&interp->_value_pool);
+            (*result)->type = (struct type){.type = TYPE_INT};
+            (*result)->u.i = expr->u.i;
             break;
         }
         case EXPR_ID: {
@@ -485,30 +488,31 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             }
 
             /* Clone value. */
-            *result = interpreter_clone_value(id_result);
+            *result = interpreter_clone_value(interp, id_result);
 
             break;
         }
         case EXPR_ARRAY: {
-            result->type = (struct type){.type = TYPE_ARRAY};
-            result->u.arr = NULL;
+            *result = objpool_get(&interp->_value_pool);
+            (*result)->type = (struct type){.type = TYPE_ARRAY};
+            (*result)->u.arr = NULL;
 
             /* Evaluate array elements. */
             for (uint64_t i = 0; i < arrlenu(expr->u.arr_elems); i++) {
-                struct _interpreter_value elem_result;
+                struct _interpreter_value *elem_result;
                 err = interpreter_eval_expr(interp, &expr->u.arr_elems[i], env,
                                             &elem_result);
                 if (err.kind != INTERPRETER_ERR_OK) {
                     return err;
                 }
-                arrput(result->u.arr, elem_result);
+                arrput((*result)->u.arr, elem_result);
             }
 
             break;
         }
         case EXPR_INFIX: {
             /* Evaluate lhs. */
-            struct _interpreter_value lhs_result;
+            struct _interpreter_value *lhs_result;
             err = interpreter_eval_expr(interp, expr->u.infix.lhs, env,
                                         &lhs_result);
             if (err.kind != INTERPRETER_ERR_OK) {
@@ -516,7 +520,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             }
 
             /* Evaluate rhs. */
-            struct _interpreter_value rhs_result;
+            struct _interpreter_value *rhs_result;
             err = interpreter_eval_expr(interp, expr->u.infix.rhs, env,
                                         &rhs_result);
             if (err.kind != INTERPRETER_ERR_OK) {
@@ -533,78 +537,80 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                  op == INFIX_OP_EQUAL || op == INFIX_OP_GREATER ||
                  op == INFIX_OP_GREATER_EQUAL || op == INFIX_OP_NOT_EQUAL);
             bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
-            if (is_int_op && (lhs_result.type.type != TYPE_INT ||
-                              rhs_result.type.type != TYPE_INT)) {
+            if (is_int_op && (lhs_result->type.type != TYPE_INT ||
+                              rhs_result->type.type != TYPE_INT)) {
                 return (struct interpreter_error){
                     .kind = INTERPRETER_ERR_TYPE,
                     .u.type_msg = "lhs and rhs must both have int type"};
             }
-            if (is_bool_op && (lhs_result.type.type != TYPE_BOOL ||
-                               rhs_result.type.type != TYPE_BOOL)) {
+            if (is_bool_op && (lhs_result->type.type != TYPE_BOOL ||
+                               rhs_result->type.type != TYPE_BOOL)) {
                 return (struct interpreter_error){
                     .kind = INTERPRETER_ERR_TYPE,
                     .u.type_msg = "lhs and rhs must both have bool type"};
             }
 
+            *result = objpool_get(&interp->_value_pool);
+
             switch (expr->u.infix.op) {
                 case INFIX_OP_ADD: {
-                    result->type = (struct type){.type = TYPE_INT};
-                    result->u.i = lhs_result.u.i + rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_INT};
+                    (*result)->u.i = lhs_result->u.i + rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_SUB: {
-                    result->type = (struct type){.type = TYPE_INT};
-                    result->u.i = lhs_result.u.i - rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_INT};
+                    (*result)->u.i = lhs_result->u.i - rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_MUL: {
-                    result->type = (struct type){.type = TYPE_INT};
-                    result->u.i = lhs_result.u.i * rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_INT};
+                    (*result)->u.i = lhs_result->u.i * rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_DIV: {
-                    result->type = (struct type){.type = TYPE_INT};
-                    result->u.i = lhs_result.u.i / rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_INT};
+                    (*result)->u.i = lhs_result->u.i / rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_LESS: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i < rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i < rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_LESS_EQUAL: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i <= rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i <= rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_EQUAL: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i == rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i == rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_GREATER: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i > rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i > rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_GREATER_EQUAL: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i >= rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i >= rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_NOT_EQUAL: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.i != rhs_result.u.i;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.i != rhs_result->u.i;
                     break;
                 }
                 case INFIX_OP_AND: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.b && rhs_result.u.b;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.b && rhs_result->u.b;
                     break;
                 }
                 case INFIX_OP_OR: {
-                    result->type = (struct type){.type = TYPE_BOOL};
-                    result->u.b = lhs_result.u.b || rhs_result.u.b;
+                    (*result)->type = (struct type){.type = TYPE_BOOL};
+                    (*result)->u.b = lhs_result->u.b || rhs_result->u.b;
                     break;
                 }
                 default: {
@@ -616,7 +622,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         }
         case EXPR_SUFFIX: {
             /* Evaluate expression. */
-            struct _interpreter_value expr_val;
+            struct _interpreter_value *expr_val;
             err =
                 interpreter_eval_expr(interp, expr->u.suffix.e, env, &expr_val);
             if (err.kind != INTERPRETER_ERR_OK) {
@@ -626,7 +632,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             switch (expr->u.suffix.op) {
                 case SUFFIX_OP_INDEX: {
                     /* Evaluate index. */
-                    struct _interpreter_value index_result;
+                    struct _interpreter_value *index_result;
                     err = interpreter_eval_expr(interp, expr->u.suffix.u.index,
                                                 env, &index_result);
                     if (err.kind != INTERPRETER_ERR_OK) {
@@ -634,16 +640,17 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
 
                     /* Check base and index type. */
-                    if (expr_val.type.type != TYPE_ARRAY ||
-                        index_result.type.type != TYPE_INT) {
+                    if (expr_val->type.type != TYPE_ARRAY ||
+                        index_result->type.type != TYPE_INT) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
                             .u.type_msg = "not a valid index expression"};
                     }
 
                     /* Check index range. */
-                    if (index_result.u.i < 0 ||
-                        index_result.u.i >= (int64_t)arrlenu(expr_val.u.arr)) {
+                    if (index_result->u.i < 0 ||
+                        index_result->u.i >=
+                            (int64_t)arrlenu(expr_val->u.arr)) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_INDEX,
                             .u.index_msg = "array index out of range"};
@@ -651,33 +658,33 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                     /* Get array element. */
                     struct _interpreter_value *val =
-                        &expr_val.u.arr[index_result.u.i];
-                    *result = interpreter_clone_value(val);
+                        &expr_val->u.arr[index_result->u.i];
+                    *result = interpreter_clone_value(interp, val);
 
                     break;
                 }
                 case SUFFIX_OP_CALL: {
                     /* Evaluate base. */
-                    struct _interpreter_value base_val;
+                    struct _interpreter_value *base_val;
                     err = interpreter_eval_expr(interp, expr->u.suffix.e, env,
                                                 &base_val);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
-                    if (base_val.type.type != TYPE_FUNC &&
-                        base_val.type.type != TYPE_CLASS) {
+                    if (base_val->type.type != TYPE_FUNC &&
+                        base_val->type.type != TYPE_CLASS) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_TYPE,
                             .u.type_msg = "not a valid callable expression"};
                     }
 
-                    switch (base_val.type.type) {
+                    switch (base_val->type.type) {
                         case TYPE_FUNC: {
                             /* Evaluate arguments. */
-                            struct _interpreter_value *args = NULL;
+                            struct _interpreter_value **args = NULL;
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
-                                struct _interpreter_value arg;
+                                struct _interpreter_value *arg;
                                 err = interpreter_eval_expr(
                                     interp, &expr->u.suffix.u.args[i], env,
                                     &arg);
@@ -690,7 +697,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                             /* Check argument count. */
                             if (arrlenu(expr->u.suffix.u.args) !=
-                                arrlenu(*base_val.u.func.params)) {
+                                arrlenu(*base_val->u.func.params)) {
                                 return (struct interpreter_error){
                                     .kind = INTERPRETER_ERR_TYPE,
                                     .u.type_msg =
@@ -703,16 +710,16 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             for (size_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
                                 shput(child_env.env,
-                                      (*base_val.u.func.params)[i], args[i]);
+                                      (*base_val->u.func.params)[i], args[i]);
                             }
                             arrpush(env->children, child_env);
 
                             /* Evaluate function body in child environment. */
                             bool ret = false;
                             for (size_t i = 0;
-                                 i < arrlenu(*base_val.u.func.stmts); i++) {
+                                 i < arrlenu(*base_val->u.func.stmts); i++) {
                                 err = interpreter_eval_stmt(
-                                    interp, &((*base_val.u.func.stmts)[i]),
+                                    interp, &((*base_val->u.func.stmts)[i]),
                                     &child_env, &ret, result);
                                 if (err.kind != INTERPRETER_ERR_OK) {
                                     return err;
@@ -724,8 +731,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                             /* If no return statement, set result to nil. */
                             if (!ret) {
-                                *result = (struct _interpreter_value){
-                                    .type = (struct type){.type = TYPE_NIL}};
+                                *result = objpool_get(&interp->_value_pool);
+                                (*result)->type =
+                                    (struct type){.type = TYPE_NIL};
                             }
 
                             /* Remove child environment from parent env. */
@@ -739,22 +747,25 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         case TYPE_CLASS: {
                             /* TODO: Call constructor. */
 
-                            result->type = (struct type){.type = TYPE_OBJECT};
-                            result->u.object.fields = NULL;
+                            *result = objpool_get(&interp->_value_pool);
+
+                            (*result)->type =
+                                (struct type){.type = TYPE_OBJECT};
+                            (*result)->u.object.fields = NULL;
 
                             /* Set object fields to default values that user
                              * defined. */
                             for (size_t i = 0;
-                                 i < arrlenu(*base_val.u.class.fields); i++) {
-                                struct _interpreter_value field_default_val;
+                                 i < arrlenu(*base_val->u.class.fields); i++) {
+                                struct _interpreter_value *field_default_val;
                                 err = interpreter_eval_expr(
-                                    interp, &(*base_val.u.class.fields)[i].e,
+                                    interp, &(*base_val->u.class.fields)[i].e,
                                     env, &field_default_val);
                                 if (err.kind != INTERPRETER_ERR_OK) {
                                     return err;
                                 }
-                                shput(result->u.object.fields,
-                                      (*base_val.u.class.fields)[i].id,
+                                shput((*result)->u.object.fields,
+                                      (*base_val->u.class.fields)[i].id,
                                       field_default_val);
                             }
 
@@ -773,15 +784,17 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         case EXPR_FUNC: {
-            result->type = (struct type){.type = TYPE_FUNC};
-            result->u.func.params = &expr->u.func.params;
-            result->u.func.stmts = &expr->u.func.stmts;
+            *result = objpool_get(&interp->_value_pool);
+            (*result)->type = (struct type){.type = TYPE_FUNC};
+            (*result)->u.func.params = &expr->u.func.params;
+            (*result)->u.func.stmts = &expr->u.func.stmts;
 
             break;
         }
         case EXPR_CLASS: {
-            result->type = (struct type){.type = TYPE_CLASS};
-            result->u.class.fields = &expr->u.class_fields;
+            *result = objpool_get(&interp->_value_pool);
+            (*result)->type = (struct type){.type = TYPE_CLASS};
+            (*result)->u.class.fields = &expr->u.class_fields;
 
             break;
         }
