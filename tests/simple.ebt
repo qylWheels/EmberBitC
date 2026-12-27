@@ -97,8 +97,8 @@ bubble_sort=func(arr,len,){
 print bubble_sort([3,5,6,2,9,1,8,4,7,],9,);
 
 Student = class {
-    name = nil;
-    age = nil;
+    name = class {};
+    age = 24;
 
     __init__ = func(name, age, ) {};
     get_name = func() {};
@@ -110,3 +110,7 @@ print AlsoStudent;
 
 stu=AlsoStudent();
 print stu;
+print stu.name;
+print stu.age;
+print stu.__init__;
+print stu.get_age;
