@@ -751,6 +751,20 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                 }
                 arrput(result->u.suffix.u.args, arg);
 
+                /* Check if next token is ')'. */
+                lerr = lexer_peek_token(p->lexer, &tok);
+                if (lerr.type != LEXER_ERR_OK) {
+                    arrfree(result->u.suffix.u.args);
+                    return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                                 .line = lerr.line,
+                                                 .col = lerr.col,
+                                                 .u.lerr = lerr};
+                }
+                if (tok.type == TOKEN_SB_RIGHT_PAREN) {
+                    (void)lexer_skip_token(p->lexer);
+                    break;
+                }
+
                 /* Eat ',' token. */
                 lerr = lexer_next_token(p->lexer, &tok);
                 if (lerr.type != LEXER_ERR_OK) {
@@ -862,6 +876,20 @@ static struct parser_error parser_parse_array_expr(struct parser *p,
         }
         arrput(expr->u.arr_elems, elem);
 
+        /* Peek if next token is ']'. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            arrfree(expr->u.arr_elems);
+            return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+        }
+        if (tok.type == TOKEN_SB_RIGHT_SQUARE_BRACKET) {
+            (void)lexer_skip_token(p->lexer);
+            break;
+        }
+
         /* Comma. */
         lerr = lexer_next_token(p->lexer, &tok);
         if (lerr.type != LEXER_ERR_OK) {
@@ -950,6 +978,20 @@ static struct parser_error parser_parse_func_expr(struct parser *p,
         }
         arrput(expr->u.func.params,
                strpool_get(&p->strpool, tok.start, tok.end));
+
+        /* Check if next token is ')', if so, eat it and break. */
+        lerr = lexer_peek_token(p->lexer, &tok);
+        if (lerr.type != LEXER_ERR_OK) {
+            arrfree(expr->u.func.params);
+            return (struct parser_error){.kind = PARSER_ERR_LEX,
+                                         .line = lerr.line,
+                                         .col = lerr.col,
+                                         .u.lerr = lerr};
+        }
+        if (tok.type == TOKEN_SB_RIGHT_PAREN) {
+            (void)lexer_skip_token(p->lexer);
+            break;
+        }
 
         /* Comma. */
         lerr = lexer_next_token(p->lexer, &tok);
