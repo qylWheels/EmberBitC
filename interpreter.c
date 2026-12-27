@@ -114,7 +114,7 @@ static void interpreter_print_value(struct _interpreter_value *value) {
             break;
         }
         case TYPE_FUNC: {
-            printf("<function at %p>", value);
+            printf("<function at %p>", (void *)value);
             break;
         }
         case TYPE_CLASS: {
@@ -122,7 +122,7 @@ static void interpreter_print_value(struct _interpreter_value *value) {
             break;
         }
         case TYPE_OBJECT: {
-            printf("<object at %p>", value);
+            printf("<object at %p>", (void *)value);
             break;
         }
         default: {
