@@ -228,9 +228,9 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
     switch (stmt->kind) {
         case STMT_ASSIGN: {
             /* Evaluate expression. */
-            struct _interpreter_value result;
-            err =
-                interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
+            struct _interpreter_value *result =
+                objpool_get(&interp->_value_pool);
+            err = interpreter_eval_expr(interp, &stmt->u.assign.e, env, result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
