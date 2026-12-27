@@ -100,7 +100,7 @@ static void interpreter_print_value(struct _interpreter_value *value) {
         case TYPE_ARRAY: {
             printf("[");
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
-                interpreter_print_value(&value->u.arr[i]);
+                interpreter_print_value(value->u.arr[i]);
                 printf(", ");
             }
             printf("]");
@@ -127,7 +127,7 @@ interpreter_find_value(struct _interpreter_env *env, const char *id) {
     /* Find value in current env. */
     for (uint64_t i = 0; i < shlenu(env->env); i++) {
         if (strcmp(env->env[i].key, id) == 0) {
-            return &env->env[i].value;
+            return env->env[i].value;
         }
     }
 
@@ -197,7 +197,7 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
     switch (top_def->type) {
         case TOP_DEF_STMT: {
             bool ret = false;
-            struct _interpreter_value retval;
+            struct _interpreter_value *retval;
             err = interpreter_eval_stmt(interp, &top_def->u.stmt, env, &ret,
                                         &retval);
             if (err.kind != INTERPRETER_ERR_OK) {
@@ -658,7 +658,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                     /* Get array element. */
                     struct _interpreter_value *val =
-                        &expr_val->u.arr[index_result->u.i];
+                        expr_val->u.arr[index_result->u.i];
                     *result = interpreter_clone_value(interp, val);
 
                     break;
