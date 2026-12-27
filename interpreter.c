@@ -238,13 +238,14 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
     struct interpreter_error err;
     switch (stmt->kind) {
         case STMT_ASSIGN: {
-            /* Evaluate expression. */
+            /* Evaluate and clone rhs. */
             struct _interpreter_value *result;
             err =
                 interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
+            result = interpreter_clone_value(interp, result);
 
             switch (stmt->u.assign.lvalue_type) {
                 case ASSIGN_STMT_LVALUE_INDEX: {
@@ -317,8 +318,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
 
                     /* Set field value. */
-                    obj_value->u.object.fields[idx].value =
-                        interpreter_clone_value(interp, result);
+                    obj_value->u.object.fields[idx].value = result;
 
                     break;
                 }
