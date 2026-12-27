@@ -90,7 +90,7 @@ interpreter_clone_value(struct interpreter *interp,
     }
 }
 
-static void interpreter_print_value(struct _interpreter_value *value) {
+static void interpreter_print_value(const struct _interpreter_value *value) {
     switch (value->type.type) {
         case TYPE_NIL: {
             printf("<nil>");
