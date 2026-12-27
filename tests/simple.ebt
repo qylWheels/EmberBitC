@@ -2,7 +2,7 @@ a=1+1;
 print a*2-10;
 a-a*114514-10/2*91;
 
-i = [1,2,3,[3,2,1,],][3][1] + 3;
+i = [1,2,3,[3,2,1]][3][1] + 3;
 print i;
 
 b=2;
@@ -11,10 +11,10 @@ print b;
 c=114514;
 print c;
 
-arr=[6,55,36,c/2,];
+arr=[6,55,36,c/2];
 print arr;
 
-arr2=[arr,3,[arr,arr,[arr,],c+b*b-a+b*10-5,],];
+arr2=[arr,3,[arr,arr,[arr],c+b*b-a+b*10-5]];
 print arr2;
 print arr2[2][1][3];
 
@@ -25,12 +25,12 @@ n=nil;
 print n;
 print nil;
 
-f = func(a, b,) {
+f = func(a, b) {
     return a+b;
 };
 print f;
 
-result=f(f(9,1,),f(7,8,),);
+result=f(f(9,1),f(7,8));
 print result;
 
 print arr[2]>a;
@@ -40,7 +40,7 @@ print b!=arr[0];
 
 a=0;
 while a<5{
-    print [1,2,3,4,5,][a];
+    print [1,2,3,4,5][a];
     a=a+1;
 }
 
@@ -60,21 +60,21 @@ if a==1 {
 }
 print result;
 
-fibonacci=func(n,){
+fibonacci=func(n){
     if n<0 { return nil; }
     elif n==0 { return 0; }
     elif n==1 { return 1; }
-    else { return fibonacci(n - 1,) + fibonacci(n - 2,); }
+    else { return fibonacci(n - 1) + fibonacci(n - 2); }
 };
-print fibonacci(0-1,);
-print fibonacci(0,);
-print fibonacci(1,);
-print fibonacci(11,);
+print fibonacci(0-1);
+print fibonacci(0);
+print fibonacci(1);
+print fibonacci(11);
 
-print fibonacci(0,)==0&&fibonacci(1,)==67;
+print fibonacci(0)==0&&fibonacci(1)==67;
 print arr[0]>114514||arr[0]+1<10;
 
-bubble_sort=func(arr,len,){
+bubble_sort=func(arr,len){
     sorted=len;
 
     while sorted>0{
@@ -94,26 +94,26 @@ bubble_sort=func(arr,len,){
 
     return arr;
 };
-print bubble_sort([3,5,6,2,9,1,8,4,7,],9,);
+print bubble_sort([3,5,6,2,9,1,8,4,7],9,);
 
 Student = class {
     name = class {};
     age = 24;
 
-    __init__ = func(self, name, age, ) {
+    __init__ = func(self, name, age) {
         self.name = name;
         self.age = age;
     };
-    get_name = func(self,) {
+    get_name = func(self) {
         return self.name;
     };
-    get_age = func(self,) {
+    get_age = func(self) {
         return self.age;
     };
-    set_name = func(self,name,) {
+    set_name = func(self,name) {
         self.name = name;
     };
-    set_age = func(self,age,){
+    set_age = func(self,age){
         self.age = age;
     };
 };
@@ -130,27 +130,27 @@ print stu.get_age;
 
 stu.age = 1919810;
 print stu.age;
-stu.name = [1,1,4,5,1,4,];
+stu.name = [1,1,4,5,1,4];
 print stu.name;
 
 print stu.get_age();
 print stu.get_name();
 
-stu.set_name(class {},);
-stu.set_age(10,);
+stu.set_name(class {});
+stu.set_age(10);
 print stu.get_name();
 print stu.get_age();
 print Student().get_age();
 
-map=func(arr,n,f,){
+map=func(arr,n,f){
     i=0;
     while i<n{
-        arr[i]=f(arr[i],);
+        arr[i]=f(arr[i]);
         i=i+1;
     }
     return arr;
 };
-arr_to_map=[1,2,3,];
+arr_to_map=[1,2,3];
 print arr_to_map;
-print map(arr_to_map,3,func(n,) { return n*2; },);
+print map(arr_to_map,3,func(n) { return n*2; });
 print arr_to_map;
