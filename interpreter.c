@@ -64,6 +64,13 @@ interpreter_clone_value(struct interpreter *interp,
             cloned_value->u.func.stmts = value->u.func.stmts;
             return cloned_value;
         }
+        case TYPE_CLASS: {
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u = value->u;
+            return cloned_value;
+        }
         case TYPE_OBJECT: {
             struct _interpreter_value *cloned_value =
                 objpool_get(&interp->_value_pool);
