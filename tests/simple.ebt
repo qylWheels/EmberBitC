@@ -104,3 +104,9 @@ Student = class {
     get_name = func() {};
     get_age = func() {};
 };
+AlsoStudent = Student;
+print Student;
+print AlsoStudent;
+
+stu=AlsoStudent();
+print stu;
