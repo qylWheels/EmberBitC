@@ -769,7 +769,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             }
 
                             /* Check argument count. */
-                            if (arrlenu(expr->u.suffix.u.args) !=
+                            if (arrlenu(args) !=
                                 arrlenu(*base_val->u.func.params)) {
                                 return (struct interpreter_error){
                                     .kind = INTERPRETER_ERR_TYPE,
