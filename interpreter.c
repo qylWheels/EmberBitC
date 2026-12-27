@@ -108,7 +108,9 @@ static void interpreter_print_value(const struct _interpreter_value *value) {
             printf("[");
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
                 interpreter_print_value(value->u.arr[i]);
-                printf(", ");
+                if (i < arrlenu(value->u.arr) - 1) {
+                    printf(", ");
+                }
             }
             printf("]");
             break;
