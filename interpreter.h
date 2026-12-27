@@ -40,8 +40,8 @@ struct _interpreter_value {
         } class;
         struct {
             struct {
-                const char *key;                 /* Field name. */
-                struct _interpreter_value value; /* Field value. */
+                const char *key;                  /* Field name. */
+                struct _interpreter_value *value; /* Field value. */
             } *fields;
         } object;
     } u;
