@@ -29,7 +29,7 @@ struct _interpreter_value {
     union {
         bool b;
         int64_t i;
-        struct _interpreter_value *arr;
+        struct _interpreter_value **arr;
         struct {
             char ***params;
             struct stmt **stmts;
@@ -52,7 +52,7 @@ struct _interpreter_env {
     struct _interpreter_env *children;
     struct {
         const char *key;
-        struct _interpreter_value value;
+        struct _interpreter_value *value;
     } *env;
 };
 
