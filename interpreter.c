@@ -753,7 +753,14 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                              * first argument. */
                             if (expr->u.suffix.e->u.infix.op ==
                                 INFIX_OP_GET_MEMBER) {
-                                arrput(args, base_val);
+                                struct _interpreter_value *object_val;
+                                err = interpreter_eval_expr(
+                                    interp, expr->u.suffix.e->u.infix.lhs, env,
+                                    &object_val);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    return err;
+                                }
+                                arrput(args, object_val);
                             }
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
