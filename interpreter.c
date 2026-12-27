@@ -154,10 +154,12 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     interp->_top_defs = top_defs;
     interp->_root_env = (struct _interpreter_env){
         .parent = NULL, .children = NULL, .env = NULL};
+    objpool_init(&interp->_value_pool, sizeof(struct _interpreter_value));
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
 struct interpreter_error interpreter_deinit(struct interpreter *interp) {
+    objpool_deinit(&interp->_value_pool);
     interp->_top_defs = NULL;
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
