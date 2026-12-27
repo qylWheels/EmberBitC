@@ -238,14 +238,13 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
     struct interpreter_error err;
     switch (stmt->kind) {
         case STMT_ASSIGN: {
-            /* Evaluate and clone rhs. */
+            /* Evaluate but not clone rhs. */
             struct _interpreter_value *result;
             err =
                 interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
-            result = interpreter_clone_value(interp, result);
 
             switch (stmt->u.assign.lvalue_type) {
                 case ASSIGN_STMT_LVALUE_INDEX: {
@@ -355,13 +354,12 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
             break;
         }
         case STMT_RETURN: {
-            /* Evaluate and clone expression. */
+            /* Evaluate but not clone expression. */
             struct _interpreter_value *result;
             err = interpreter_eval_expr(interp, &stmt->u.ret, env, &result);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
-            result = interpreter_clone_value(interp, result);
 
             /* Set return value. */
             *ret = true;
@@ -763,7 +761,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 }
                                 arrput(args, object_val);
                             }
-                            /* CLONE other arguments. */
+                            /* Evaluate but not clone other arguments. */
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
                                 struct _interpreter_value *arg;
@@ -774,8 +772,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                     arrfree(args);
                                     return err;
                                 }
-                                arrput(args,
-                                       interpreter_clone_value(interp, arg));
+                                arrput(args, arg);
                             }
 
                             /* Check argument count. */
