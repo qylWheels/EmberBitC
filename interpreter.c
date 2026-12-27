@@ -675,8 +675,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     struct _interpreter_value *field_result =
                         lhs_result->u.object.fields[idx].value;
 
-                    /* Set result. */
-                    *result = interpreter_clone_value(interp, field_result);
+                    /* Set result. Don't clone it. */
+                    *result = field_result;
 
                     break;
                 }
