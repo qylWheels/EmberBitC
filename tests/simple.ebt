@@ -100,9 +100,16 @@ Student = class {
     name = class {};
     age = 24;
 
-    __init__ = func(name, age, ) {};
-    get_name = func() {};
-    get_age = func() {};
+    __init__ = func(self, name, age, ) {
+        self.name = name;
+        self.age = age;
+    };
+    get_name = func(self,) {
+        return self.name;
+    };
+    get_age = func(self,) {
+        return self.age;
+    };
 };
 AlsoStudent = Student;
 print Student;
@@ -119,3 +126,6 @@ stu.age = 1919810;
 print stu.age;
 stu.name = [1,1,4,5,1,4,];
 print stu.name;
+
+print stu.get_age(stu,);
+print stu.get_name(stu,);
