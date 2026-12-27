@@ -127,5 +127,5 @@ print stu.age;
 stu.name = [1,1,4,5,1,4,];
 print stu.name;
 
-print stu.get_age(stu,);
-print stu.get_name(stu,);
+print stu.get_age();
+print stu.get_name();
