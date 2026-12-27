@@ -114,3 +114,8 @@ print stu.name;
 print stu.age;
 print stu.__init__;
 print stu.get_age;
+
+stu.age = 1919810;
+print stu.age;
+stu.name = [1,1,4,5,1,4,];
+print stu.name;
