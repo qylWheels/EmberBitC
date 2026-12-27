@@ -258,31 +258,40 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
     }
     stmt->u.assign.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
 
-    /* If next token is '[', then it is index. */
+    /* Check next token type. */
     lerr = lexer_peek_token(p->lexer, &tok);
     handle_lex_err(lerr);
-    if (tok.type == TOKEN_SB_LEFT_SQUARE_BRACKET) {
-        stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_INDEX;
+    switch (tok.type) {
+        case TOKEN_SB_LEFT_SQUARE_BRACKET: {
+            stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_INDEX;
 
-        /* Skip '[' token. */
-        (void)lexer_skip_token(p->lexer);
+            /* Skip '[' token. */
+            (void)lexer_skip_token(p->lexer);
 
-        /* Parse index expression. */
-        struct parser_error perr;
-        struct expr index_expr;
-        perr = parser_parse_expr(p, &index_expr, 0);
-        handle_parse_err(perr);
-        stmt->u.assign.u.index = index_expr;
+            /* Parse index expression. */
+            struct parser_error perr;
+            struct expr index_expr;
+            perr = parser_parse_expr(p, &index_expr, 0);
+            handle_parse_err(perr);
+            stmt->u.assign.u.index = index_expr;
 
-        /* Eat ']' token. */
-        lerr = lexer_next_token(p->lexer, &tok);
-        handle_lex_err(lerr);
-        if (tok.type != TOKEN_SB_RIGHT_SQUARE_BRACKET) {
-            return (struct parser_error){
-                .kind = PARSER_ERR_SYNTAX,
-                .line = tok.line,
-                .col = tok.col,
-                .u.msg = "expected ']' in index expression"};
+            /* Eat ']' token. */
+            lerr = lexer_next_token(p->lexer, &tok);
+            handle_lex_err(lerr);
+            if (tok.type != TOKEN_SB_RIGHT_SQUARE_BRACKET) {
+                return (struct parser_error){
+                    .kind = PARSER_ERR_SYNTAX,
+                    .line = tok.line,
+                    .col = tok.col,
+                    .u.msg = "expected ']' in index expression"};
+            }
+
+            break;
+        }
+        default: {
+            /* Trivial case. */
+
+            break;
         }
     }
 
