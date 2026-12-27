@@ -99,6 +99,8 @@ struct parser_error parser_init(struct parser *p, struct lexer *lexer) {
           ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
     hmput(p->bp_map, TOKEN_SB_LEFT_PAREN,
           ((struct _parser_binding_power){.lbp = 700, .rbp = 0}));
+    hmput(p->bp_map, TOKEN_SB_DOT,
+          ((struct _parser_binding_power){.lbp = 700, .rbp = 701}));
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
@@ -587,7 +589,8 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
         case TOKEN_SB_GREATER_EQUAL:
         case TOKEN_SB_NOT_EQUAL:
         case TOKEN_SB_DOUBLE_OR:
-        case TOKEN_SB_DOUBLE_AND: {
+        case TOKEN_SB_DOUBLE_AND:
+        case TOKEN_SB_DOT: {
             /* Parse rhs. */
             struct expr *rhs = objpool_get(&p->exprpool);
             perr = parser_parse_expr(p, rhs, rbp);
@@ -640,6 +643,10 @@ static struct parser_error parser_led(struct parser *p, struct expr *lhs,
                 }
                 case TOKEN_SB_DOUBLE_AND: {
                     op = INFIX_OP_AND;
+                    break;
+                }
+                case TOKEN_SB_DOT: {
+                    op = INFIX_OP_GET_MEMBER;
                     break;
                 }
                 default: {
