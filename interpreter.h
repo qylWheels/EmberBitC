@@ -60,6 +60,7 @@ struct _interpreter_env {
 struct interpreter {
     struct top_def **_top_defs;
     struct _interpreter_env _root_env;
+    struct objpool _objpool;
 };
 
 /* Error reporting. */
