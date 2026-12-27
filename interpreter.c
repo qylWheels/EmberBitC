@@ -96,6 +96,10 @@ static void interpreter_print_value(struct _interpreter_value *value) {
             printf("<function>");
             break;
         }
+        case TYPE_OBJECT: {
+            printf("<object at %p>", value);
+            break;
+        }
         default: {
             unreachable();
         }
