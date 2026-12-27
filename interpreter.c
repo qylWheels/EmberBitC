@@ -528,8 +528,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                                   .u.unbounded_id = expr->u.id};
             }
 
-            /* Clone value. */
-            *result = interpreter_clone_value(interp, id_result);
+            /* Do not clone value. This should be done in related statements. */
+            *result = id_result;
 
             break;
         }
