@@ -21,45 +21,59 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_value *result);
 
 /* Clone. */
-static struct _interpreter_value
-interpreter_clone_value(struct _interpreter_value *value) {
+static struct _interpreter_value *
+interpreter_clone_value(struct interpreter *interp,
+                        struct _interpreter_value *value) {
     switch (value->type.type) {
         case TYPE_NIL: {
-            return (struct _interpreter_value){.type = value->type};
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            return cloned_value;
         }
         case TYPE_BOOL: {
-            return (struct _interpreter_value){.type = value->type,
-                                               .u = value->u};
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u = value->u;
+            return cloned_value;
         }
         case TYPE_INT: {
-            return (struct _interpreter_value){.type = value->type,
-                                               .u = value->u};
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u = value->u;
+            return cloned_value;
         }
         case TYPE_ARRAY: {
-            struct _interpreter_value cloned_value;
-            cloned_value.type = value->type;
-            cloned_value.u.arr = NULL;
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u.arr = NULL;
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
-                arrput(cloned_value.u.arr,
-                       interpreter_clone_value(&value->u.arr[i]));
+                arrput(cloned_value->u.arr,
+                       interpreter_clone_value(interp, value->u.arr[i]));
             }
             return cloned_value;
         }
         case TYPE_FUNC: {
-            struct _interpreter_value cloned_value;
-            cloned_value.type = value->type;
-            cloned_value.u.func.params = value->u.func.params;
-            cloned_value.u.func.stmts = value->u.func.stmts;
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u.func.params = value->u.func.params;
+            cloned_value->u.func.stmts = value->u.func.stmts;
             return cloned_value;
         }
         case TYPE_OBJECT: {
-            struct _interpreter_value cloned_value;
-            cloned_value.type = value->type;
-            cloned_value.u.object.fields = NULL;
+            struct _interpreter_value *cloned_value =
+                objpool_get(&interp->_value_pool);
+            cloned_value->type = value->type;
+            cloned_value->u.object.fields = NULL;
             for (uint64_t i = 0; i < shlenu(value->u.object.fields); i++) {
-                shput(
-                    cloned_value.u.object.fields, value->u.object.fields[i].key,
-                    interpreter_clone_value(&value->u.object.fields[i].value));
+                shput(cloned_value->u.object.fields,
+                      value->u.object.fields[i].key,
+                      interpreter_clone_value(interp,
+                                              value->u.object.fields[i].value));
             }
             return cloned_value;
         }
