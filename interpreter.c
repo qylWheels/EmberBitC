@@ -750,7 +750,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             /* Evaluate arguments. */
                             struct _interpreter_value **args = NULL;
                             /* If is member access expression, add the object to
-                             * first argument. */
+                             * first argument, but we won't clone it. */
                             if (expr->u.suffix.e->u.infix.op ==
                                 INFIX_OP_GET_MEMBER) {
                                 struct _interpreter_value *object_val;
@@ -762,6 +762,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 }
                                 arrput(args, object_val);
                             }
+                            /* CLONE other arguments. */
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
                                 struct _interpreter_value *arg;
@@ -772,7 +773,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                     arrfree(args);
                                     return err;
                                 }
-                                arrput(args, arg);
+                                arrput(args,
+                                       interpreter_clone_value(interp, arg));
                             }
 
                             /* Check argument count. */
