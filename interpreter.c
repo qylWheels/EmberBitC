@@ -52,6 +52,17 @@ interpreter_clone_value(struct _interpreter_value *value) {
             cloned_value.u.func.stmts = value->u.func.stmts;
             return cloned_value;
         }
+        case TYPE_OBJECT: {
+            struct _interpreter_value cloned_value;
+            cloned_value.type = value->type;
+            cloned_value.u.object.fields = NULL;
+            for (uint64_t i = 0; i < shlenu(value->u.object.fields); i++) {
+                shput(
+                    cloned_value.u.object.fields, value->u.object.fields[i].key,
+                    interpreter_clone_value(&value->u.object.fields[i].value));
+            }
+            return cloned_value;
+        }
         default: {
             unreachable();
         }
