@@ -18,5 +18,6 @@ void objpool_deinit(struct objpool *pool);
 void *objpool_get(struct objpool *pool);
 void objpool_put(struct objpool *pool, void *obj);
 size_t objpool_count(const struct objpool *pool);
+void objpool_foreach(const struct objpool *pool, void (*cb)(const void *obj));
 
 #endif /* _EMBERBIT_OBJPOOL_H_ */
