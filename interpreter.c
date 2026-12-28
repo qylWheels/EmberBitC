@@ -250,7 +250,7 @@ static struct interpreter_error interpreter_eval_func(
     }
 
     /* Check argument count. */
-    if (arrlenu(args) != arrlenu(func->u.func.params)) {
+    if (arrlenu(args) != arrlenu(*func->u.func.params)) {
         return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
                                           .u.type_msg =
                                               "argument count does not match"};
