@@ -10,7 +10,7 @@ void objpool_init(struct objpool *pool, size_t sz) {
 }
 
 void objpool_deinit(struct objpool *pool) {
-    for (size_t i = 0; i < hmlen(pool->_map); i++) {
+    for (size_t i = 0; i < hmlenu(pool->_map); i++) {
         free(pool->_map[i].key);
     }
     hmfree(pool->_map);
