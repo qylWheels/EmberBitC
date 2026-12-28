@@ -892,17 +892,20 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 arrput(args, arg);
                             }
                             /* Get __init__ method. */
-                            struct _interpreter_value *init_method =
-                                shgetp_null((*result)->u.object.fields,
-                                            "__init__");
-                            if (init_method == NULL) {
+                            int64_t init_method_idx =
+                                shgeti((*result)->u.object.fields, "__init__");
+                            if (init_method_idx == -1) {
                                 shfree((*result)->u.object.fields);
                                 arrfree(args);
                                 return err;
                             }
                             /* Call. */
-                            err = interpreter_eval_func(interp, init_method,
-                                                        env, &args, result);
+                            err = interpreter_eval_func(
+                                interp,
+                                (*result)
+                                    ->u.object.fields[init_method_idx]
+                                    .value,
+                                env, &args, result);
                             if (err.kind != INTERPRETER_ERR_OK) {
                                 shfree((*result)->u.object.fields);
                                 arrfree(args);
