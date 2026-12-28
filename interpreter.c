@@ -835,48 +835,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 arrput(args, arg);
                             }
 
-                            /* Check argument count. */
-                            if (arrlenu(args) !=
-                                arrlenu(*base_val->u.func.params)) {
-                                return (struct interpreter_error){
-                                    .kind = INTERPRETER_ERR_TYPE,
-                                    .u.type_msg =
-                                        "argument count does not match"};
+                            /* Call function. */
+                            err = interpreter_eval_func(interp, base_val, env,
+                                                        args, result);
+                            if (err.kind != INTERPRETER_ERR_OK) {
+                                arrfree(args);
+                                return err;
                             }
-
-                            /* Create a child environment. */
-                            struct _interpreter_env child_env = {
-                                .parent = env, .children = NULL, .env = NULL};
-                            for (size_t i = 0; i < arrlenu(args); i++) {
-                                shput(child_env.env,
-                                      (*base_val->u.func.params)[i], args[i]);
-                            }
-                            arrpush(env->children, child_env);
-
-                            /* Evaluate function body in child environment. */
-                            bool ret = false;
-                            for (size_t i = 0;
-                                 i < arrlenu(*base_val->u.func.stmts); i++) {
-                                err = interpreter_eval_stmt(
-                                    interp, &((*base_val->u.func.stmts)[i]),
-                                    &child_env, &ret, result);
-                                if (err.kind != INTERPRETER_ERR_OK) {
-                                    return err;
-                                }
-                                if (ret) {
-                                    break;
-                                }
-                            }
-
-                            /* If no return statement, set result to nil. */
-                            if (!ret) {
-                                *result = objpool_get(&interp->_value_pool);
-                                (*result)->type =
-                                    (struct type){.type = TYPE_NIL};
-                            }
-
-                            /* Remove child environment from parent env. */
-                            arrpop(env->children);
 
                             /* Free arguments. */
                             arrfree(args);
