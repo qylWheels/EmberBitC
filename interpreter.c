@@ -260,7 +260,7 @@ static struct interpreter_error interpreter_eval_func(
     struct _interpreter_env child_env = {
         .parent = env, .children = NULL, .env = NULL};
     for (size_t i = 0; i < arrlenu(args); i++) {
-        shput(child_env.env, func->u.func.params[i], (*args)[i]);
+        shput(child_env.env, (*func->u.func.params)[i], (*args)[i]);
     }
     arrpush(env->children, child_env);
 
