@@ -260,14 +260,14 @@ static struct interpreter_error interpreter_eval_func(
     struct _interpreter_env child_env = {
         .parent = env, .children = NULL, .env = NULL};
     for (size_t i = 0; i < arrlenu(args); i++) {
-        shput(child_env.env, func->u.func.params[i], args[i]);
+        shput(child_env.env, func->u.func.params[i], (*args)[i]);
     }
     arrpush(env->children, child_env);
 
     /* Evaluate function body in child environment. */
     bool ret = false;
     for (size_t i = 0; i < arrlenu(func->u.func.stmts); i++) {
-        err = interpreter_eval_stmt(interp, &func->u.func.stmts[i], &child_env,
+        err = interpreter_eval_stmt(interp, func->u.func.stmts[i], &child_env,
                                     &ret, result);
         if (err.kind != INTERPRETER_ERR_OK) {
             return err;
@@ -837,7 +837,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                             /* Call function. */
                             err = interpreter_eval_func(interp, base_val, env,
-                                                        args, result);
+                                                        &args, result);
                             if (err.kind != INTERPRETER_ERR_OK) {
                                 arrfree(args);
                                 return err;
