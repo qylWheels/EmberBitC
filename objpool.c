@@ -25,3 +25,15 @@ void *objpool_get(struct objpool *pool) {
     hmput(pool->_map, obj, true);
     return obj;
 }
+
+void objpool_put(struct objpool *pool, void *obj) {
+    ptrdiff_t i = hmgeti(pool->_map, obj);
+    if (i == -1) {
+        return;
+    }
+    hmdel(pool->_map, pool->_map[i].key);
+    free(obj);
+    return;
+}
+
+size_t objpool_count(const struct objpool *pool) { return hmlenu(pool->_map); }
