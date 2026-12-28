@@ -217,6 +217,12 @@ static struct parser_error parser_parse_stmt(struct parser *p,
 
             break;
         }
+        case TOKEN_KW_GC: {
+            stmt->kind = STMT_GC;
+            (void)lexer_skip_token(p->lexer);
+
+            break;
+        }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
                                          .line = tok.line,

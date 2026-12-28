@@ -99,6 +99,7 @@ enum stmt_kind {
     STMT_RETURN,
     STMT_WHILE,
     STMT_IF,
+    STMT_GC,
 };
 enum assign_stmt_lvalue_type {
     ASSIGN_STMT_LVALUE_ID,
