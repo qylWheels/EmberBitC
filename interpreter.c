@@ -944,7 +944,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             /* Set class fields. */
             for (size_t i = 0; i < shlenu(expr->u.class_fields); i++) {
                 shput((*result)->u.class.fields, expr->u.class_fields[i].key,
-                      true);
+                      expr->u.class_fields[i].value);
             }
 
             break;
