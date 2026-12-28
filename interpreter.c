@@ -11,6 +11,10 @@
 static struct interpreter_error
 interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
                          struct _interpreter_env *env);
+static struct interpreter_error interpreter_eval_func(
+    struct interpreter *interp, struct _interpreter_value *func,
+    struct _interpreter_env *env, struct _interpreter_value ***args,
+    struct _interpreter_value **result);
 static struct interpreter_error
 interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_env *env, bool *ret,
@@ -229,6 +233,60 @@ interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
         }
     }
     return err;
+}
+
+/* Unlike other interpreter_eval_*** functions, this function accepts func as an
+ * _interpreter_value instead of top_def. Because there may be pre-works before
+ * calling function, such as adding object itself into the first argument. */
+static struct interpreter_error interpreter_eval_func(
+    struct interpreter *interp, struct _interpreter_value *func,
+    struct _interpreter_env *env, struct _interpreter_value ***args,
+    struct _interpreter_value **result) {
+    struct interpreter_error err;
+
+    if (func->type.type != TYPE_FUNC) {
+        return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
+                                          .u.type_msg = "function expected"};
+    }
+
+    /* Check argument count. */
+    if (arrlenu(args) != arrlenu(func->u.func.params)) {
+        return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
+                                          .u.type_msg =
+                                              "argument count does not match"};
+    }
+
+    /* Create a child environment. */
+    struct _interpreter_env child_env = {
+        .parent = env, .children = NULL, .env = NULL};
+    for (size_t i = 0; i < arrlenu(args); i++) {
+        shput(child_env.env, func->u.func.params[i], args[i]);
+    }
+    arrpush(env->children, child_env);
+
+    /* Evaluate function body in child environment. */
+    bool ret = false;
+    for (size_t i = 0; i < arrlenu(func->u.func.stmts); i++) {
+        err = interpreter_eval_stmt(interp, &func->u.func.stmts[i], &child_env,
+                                    &ret, result);
+        if (err.kind != INTERPRETER_ERR_OK) {
+            return err;
+        }
+        if (ret) {
+            break;
+        }
+    }
+
+    /* If no return statement, set result to nil. */
+    if (!ret) {
+        *result = objpool_get(&interp->_value_pool);
+        (*result)->type = (struct type){.type = TYPE_NIL};
+    }
+
+    /* Remove child environment from parent env. */
+    arrpop(env->children);
+
+    return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
 /* ret: must be initialized by caller and only be set to true if stmt is return
