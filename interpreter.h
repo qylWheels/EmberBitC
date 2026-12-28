@@ -39,7 +39,7 @@ struct _interpreter_value {
         struct {
             struct {
                 const char *key;
-                bool value; /* Make no sense. */
+                struct expr *value;
             } *fields;
         } class;
         struct {
