@@ -156,3 +156,7 @@ print map(arr_to_map,3,func(n) { return n*2; });
 print arr_to_map;
 
 gc;
+print result;
+print bubble_sort([3,4,5,1,2,3], 6);
+print stu;
+print arr_to_map;
