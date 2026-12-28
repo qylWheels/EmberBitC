@@ -38,9 +38,10 @@ void objpool_put(struct objpool *pool, void *obj) {
 
 size_t objpool_count(const struct objpool *pool) { return hmlenu(pool->_map); }
 
-void objpool_foreach(const struct objpool *pool, void (*cb)(const void *obj)) {
+void objpool_foreach(const struct objpool *pool,
+                     void (*cb)(const void *obj, void *ctx), void *ctx) {
     for (size_t i = 0; i < hmlenu(pool->_map); i++) {
-        cb(pool->_map[i].key);
+        cb(pool->_map[i].key, ctx);
     }
     return;
 }
