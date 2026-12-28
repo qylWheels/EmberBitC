@@ -65,7 +65,10 @@ struct expr {
             const char **params;
             struct stmt *stmts;
         } func;
-        struct class_field *class_fields;
+        struct {
+            const char *key;
+            struct expr *value;
+        } *class_fields; /* Hashmap. */
         struct {
             enum prefix_op op;
             struct expr *e;

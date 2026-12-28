@@ -1082,9 +1082,10 @@ static struct parser_error parser_parse_class_expr(struct parser *p,
                 .u.msg = "expected '<id> = <expr>' for class field"};
             goto cleanup;
         }
-        arrput(expr->u.class_fields,
-               ((struct class_field){.id = field.u.assign.id,
-                                     .e = field.u.assign.e}));
+        struct expr *e = objpool_get(&p->exprpool);
+        e->kind = field.u.assign.e.kind;
+        e->u = field.u.assign.e.u;
+        shput(expr->u.class_fields, field.u.assign.id, e);
     }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
