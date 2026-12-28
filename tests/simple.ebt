@@ -154,3 +154,5 @@ arr_to_map=[1,2,3];
 print arr_to_map;
 print map(arr_to_map,3,func(n) { return n*2; });
 print arr_to_map;
+
+gc;
