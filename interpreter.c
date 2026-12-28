@@ -250,7 +250,7 @@ static struct interpreter_error interpreter_eval_func(
     }
 
     /* Check argument count. */
-    if (arrlenu(args) != arrlenu(*func->u.func.params)) {
+    if (arrlenu(*args) != arrlenu(*func->u.func.params)) {
         return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
                                           .u.type_msg =
                                               "argument count does not match"};
@@ -266,9 +266,9 @@ static struct interpreter_error interpreter_eval_func(
 
     /* Evaluate function body in child environment. */
     bool ret = false;
-    for (size_t i = 0; i < arrlenu(func->u.func.stmts); i++) {
-        err = interpreter_eval_stmt(interp, func->u.func.stmts[i], &child_env,
-                                    &ret, result);
+    for (size_t i = 0; i < arrlenu(*func->u.func.stmts); i++) {
+        err = interpreter_eval_stmt(interp, &((*func->u.func.stmts)[i]),
+                                    &child_env, &ret, result);
         if (err.kind != INTERPRETER_ERR_OK) {
             return err;
         }
