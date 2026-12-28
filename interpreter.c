@@ -898,7 +898,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         case EXPR_CLASS: {
             *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_CLASS};
-            (*result)->u.class.fields = &expr->u.class_fields;
+            (*result)->u.class.fields = NULL;
+
+            /* Set class fields. */
+            for (size_t i = 0; i < shlenu(expr->u.class_fields); i++) {
+                shput((*result)->u.class.fields, expr->u.class_fields[i].key,
+                      true);
+            }
 
             break;
         }
