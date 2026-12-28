@@ -156,6 +156,48 @@ interpreter_find_value(struct _interpreter_env *env, const char *id) {
     return NULL;
 }
 
+struct active_obj {
+    struct _interpreter_value *key;
+    bool value; /* Make no sense. */
+};
+
+static void interpreter_gc_mark_obj(struct _interpreter_value *obj,
+                                    struct active_obj **active_objs) {
+    /* Mark obj itself as active. */
+    hmput(*active_objs, obj, true);
+
+    /* Mark children of obj as active recursively. */
+    switch (obj->type.type) {
+        case TYPE_NIL:
+        case TYPE_BOOL:
+        case TYPE_INT:
+        case TYPE_FUNC:
+        case TYPE_CLASS: {
+            /* These types have no children. */
+            break;
+        }
+        case TYPE_ARRAY: {
+            for (uint64_t i = 0; i < arrlenu(obj->u.arr); i++) {
+                interpreter_gc_mark_obj(obj->u.arr[i], active_objs);
+            }
+
+            break;
+        }
+        case TYPE_OBJECT: {
+            for (uint64_t i = 0; i < shlenu(obj->u.object.fields); i++) {
+                interpreter_gc_mark_obj(obj->u.object.fields[i].value,
+                                        active_objs);
+            }
+
+            break;
+        }
+        default: {
+            unimplemented();
+            break;
+        }
+    }
+}
+
 static void interpreter_gc_collect_all_objs(const void *obj, void *ctx) {
     struct _interpreter_value ***all_objs = ctx;
     arrput(*all_objs, (struct _interpreter_value *)obj);
@@ -169,10 +211,7 @@ static struct interpreter_error interpreter_gc(struct interpreter *interp,
     *obj_count_before = objpool_count(&interp->_value_pool);
 
     /* Active objects. */
-    struct {
-        struct _interpreter_value *key;
-        bool value; /* Make no sense. */
-    } *active_objs = NULL;
+    struct active_obj *active_objs = NULL;
 
     /* Environment queue for BFS. */
     struct _interpreter_env **env_queue = NULL;
@@ -193,7 +232,7 @@ static struct interpreter_error interpreter_gc(struct interpreter *interp,
 
         /* Add active object of current env to set. */
         for (uint64_t i = 0; i < shlenu(env->env); i++) {
-            hmput(active_objs, env->env[i].value, true);
+            interpreter_gc_mark_obj(env->env[i].value, &active_objs);
         }
     }
 
