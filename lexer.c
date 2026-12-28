@@ -53,6 +53,7 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
     shput(l->_keywords, "func", ((struct _keyword_info){4, TOKEN_KW_FUNC}));
     shput(l->_keywords, "return", ((struct _keyword_info){6, TOKEN_KW_RETURN}));
     shput(l->_keywords, "print", ((struct _keyword_info){5, TOKEN_KW_PRINT}));
+    shput(l->_keywords, "gc", ((struct _keyword_info){2, TOKEN_KW_GC}));
 
     /* Initialize symbols. */
     shput(l->_symbols, "<=", ((struct _symbol_info){2, TOKEN_SB_LESS_EQUAL}));
