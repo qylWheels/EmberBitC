@@ -849,8 +849,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             break;
                         }
                         case TYPE_CLASS: {
-                            /* TODO: Call constructor. */
-
                             *result = objpool_get(&interp->_value_pool);
 
                             (*result)->type =
@@ -860,18 +858,58 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             /* Set object fields to default values that user
                              * defined. */
                             for (size_t i = 0;
-                                 i < arrlenu(*base_val->u.class.fields); i++) {
+                                 i < shlenu(base_val->u.class.fields); i++) {
                                 struct _interpreter_value *field_default_val;
                                 err = interpreter_eval_expr(
-                                    interp, &(*base_val->u.class.fields)[i].e,
+                                    interp, base_val->u.class.fields[i].value,
                                     env, &field_default_val);
                                 if (err.kind != INTERPRETER_ERR_OK) {
+                                    shfree((*result)->u.object.fields);
                                     return err;
                                 }
                                 shput((*result)->u.object.fields,
-                                      (*base_val->u.class.fields)[i].id,
+                                      base_val->u.class.fields[i].key,
                                       field_default_val);
                             }
+
+                            /* Call __init__ if exists. */
+                            /* Evaluate arguments. */
+                            struct _interpreter_value **args = NULL;
+                            /* Add object to first argument. */
+                            arrput(args, *result);
+                            /* Evaluate other arguments. */
+                            for (uint64_t i = 0;
+                                 i < arrlenu(expr->u.suffix.u.args); i++) {
+                                struct _interpreter_value *arg;
+                                err = interpreter_eval_expr(
+                                    interp, &expr->u.suffix.u.args[i], env,
+                                    &arg);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    shfree((*result)->u.object.fields);
+                                    arrfree(args);
+                                    return err;
+                                }
+                                arrput(args, arg);
+                            }
+                            /* Get __init__ method. */
+                            struct _interpreter_value *init_method =
+                                shgetp_null((*result)->u.object.fields,
+                                            "__init__");
+                            if (init_method == NULL) {
+                                shfree((*result)->u.object.fields);
+                                arrfree(args);
+                                return err;
+                            }
+                            /* Call. */
+                            err = interpreter_eval_func(interp, init_method,
+                                                        env, &args, result);
+                            if (err.kind != INTERPRETER_ERR_OK) {
+                                shfree((*result)->u.object.fields);
+                                arrfree(args);
+                                return err;
+                            }
+                            /* Free arguments. */
+                            arrfree(args);
 
                             break;
                         }
