@@ -156,6 +156,74 @@ interpreter_find_value(struct _interpreter_env *env, const char *id) {
     return NULL;
 }
 
+static void interpreter_gc_collect_all_objs(const void *obj, void *ctx) {
+    struct _interpreter_value ***all_objs = ctx;
+    arrput(*all_objs, (struct _interpreter_value *)obj);
+    return;
+}
+
+static struct interpreter_error interpreter_gc(struct interpreter *interp,
+                                               size_t *obj_count_before,
+                                               size_t *obj_count_after) {
+    /* Count objects before gc. */
+    *obj_count_before = objpool_count(&interp->_value_pool);
+
+    /* Active objects. */
+    struct {
+        struct _interpreter_value *key;
+        bool value; /* Make no sense. */
+    } *active_objs = NULL;
+
+    /* Environment queue for BFS. */
+    struct _interpreter_env **env_queue = NULL;
+    size_t p = 0; /* We won't use arrdel, instead, we'll use p to track the
+                     front of the queue to get high performance. */
+    arrput(env_queue, &interp->_root_env);
+
+    /* BFS. */
+    while (p < arrlenu(env_queue)) {
+        /* Get front of queue. */
+        struct _interpreter_env *env = env_queue[p];
+        p++;
+
+        /* Add children to queue. */
+        for (uint64_t i = 0; i < arrlenu(env->children); i++) {
+            arrput(env_queue, &env->children[i]);
+        }
+
+        /* Add active object of current env to set. */
+        for (uint64_t i = 0; i < shlenu(env->env); i++) {
+            hmput(active_objs, env->env[i].value, true);
+        }
+    }
+
+    /* Collect all objects. */
+    struct _interpreter_value **all_objs = NULL;
+    objpool_foreach(&interp->_value_pool, interpreter_gc_collect_all_objs,
+                    &all_objs);
+
+    /* Free object which not in active set. */
+    for (uint64_t i = 0; i < arrlenu(all_objs); i++) {
+        if (hmgetp_null(active_objs, all_objs[i]) == NULL) {
+            objpool_put(&interp->_value_pool, all_objs[i]);
+        }
+    }
+
+    /* Free all objects array. */
+    arrfree(all_objs);
+
+    /* Free environment queue. */
+    arrfree(env_queue);
+
+    /* Free active set. */
+    hmfree(active_objs);
+
+    /* Count objects after gc. */
+    *obj_count_after = objpool_count(&interp->_value_pool);
+
+    return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
+}
+
 void interpreter_print_error_msg(const struct interpreter_error *err) {
     switch (err->kind) {
         case INTERPRETER_ERR_TYPE: {
@@ -548,6 +616,19 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     break;
                 }
             }
+
+            break;
+        }
+        case STMT_GC: {
+            size_t before, after;
+            err = interpreter_gc(interp, &before, &after);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                return err;
+            }
+
+            /* Print information about gc. */
+            printf("Object count before: %llu -[GC]-> after: %llu\n", before,
+                   after);
 
             break;
         }
