@@ -121,7 +121,7 @@ AlsoStudent = Student;
 print Student;
 print AlsoStudent;
 
-stu=AlsoStudent();
+stu=AlsoStudent(class{}, 91);
 print stu;
 print stu.name;
 print stu.age;
@@ -140,7 +140,7 @@ stu.set_name(class {});
 stu.set_age(10);
 print stu.get_name();
 print stu.get_age();
-print Student().get_age();
+print Student(class {}, 78).get_age();
 
 map=func(arr,n,f){
     i=0;
