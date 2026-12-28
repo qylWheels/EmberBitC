@@ -900,12 +900,16 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 return err;
                             }
                             /* Call. */
+                            /* Use init_result instead of result to store the
+                             * result of __init__, because __init__ returns nil
+                             * but result need to be the object. */
+                            struct _interpreter_value *init_result;
                             err = interpreter_eval_func(
                                 interp,
                                 (*result)
                                     ->u.object.fields[init_method_idx]
                                     .value,
-                                env, &args, result);
+                                env, &args, &init_result);
                             if (err.kind != INTERPRETER_ERR_OK) {
                                 shfree((*result)->u.object.fields);
                                 arrfree(args);
