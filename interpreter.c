@@ -824,6 +824,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 cleanup_step1: /* Void. */
 
                     /* Step 2: try to use lhs's __eq__ method. */
+                    struct _interpreter_value **args = NULL;
                     if (lhs_result->type.type != TYPE_OBJECT) {
                         goto cleanup_step2;
                     }
@@ -833,7 +834,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (lhs_eq_method_idx == -1) {
                         goto cleanup_step2;
                     }
-                    struct _interpreter_value **args = NULL;
                     /* Add lhs to first argument. */
                     arrput(args, lhs_result);
                     /* Add rhs to second argument. */
