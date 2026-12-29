@@ -293,6 +293,8 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     interp->_root_env = (struct _interpreter_env){
         .parent = NULL, .children = NULL, .env = NULL};
     objpool_init(&interp->_value_pool, sizeof(struct _interpreter_value));
+    interp->value_count_after_last_gc = objpool_count(&interp->_value_pool);
+    interp->value_count_curr = objpool_count(&interp->_value_pool);
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 

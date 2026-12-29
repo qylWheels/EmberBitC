@@ -65,6 +65,10 @@ struct interpreter {
     struct top_def **_top_defs;
     struct _interpreter_env _root_env;
     struct objpool _value_pool;
+    /* Value count after last gc. */
+    size_t value_count_after_last_gc;
+    /* Current value count. */
+    size_t value_count_curr;
 };
 
 /* Error reporting. */
