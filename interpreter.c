@@ -806,6 +806,53 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case INFIX_OP_EQUAL: {
+                    *result = objpool_get(&interp->_value_pool);
+                    /* Step 1: Try to compare int and bool directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.i == rhs_result->u.i;
+                        break;
+                    }
+                    if (lhs_result->type.type == TYPE_BOOL &&
+                        rhs_result->type.type == TYPE_BOOL) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.b == rhs_result->u.b;
+                        break;
+                    }
+
+                cleanup_step1: /* Void. */
+
+                    /* Step 2: Try to use lhs's __eq__ method. */
+                    if (lhs_result->type.type != TYPE_OBJECT) {
+                        goto cleanup_step2;
+                    }
+                    /* Get lhs's __eq__ method. */
+                    int64_t lhs_eq_method_idx =
+                        shgeti(lhs_result->u.object.fields, "__eq__");
+                    if (lhs_eq_method_idx == -1) {
+                        goto cleanup_step2;
+                    }
+                    struct _interpreter_value **args = NULL;
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp,
+                        lhs_result->u.object.fields[lhs_eq_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_step2;
+                    }
+                    /* Success, free arguments and break. */
+                    arrfree(args);
+                    break;
+
+                cleanup_step2:
+                    arrfree(args);
+
                     (*result)->type = (struct type){.type = TYPE_BOOL};
                     (*result)->u.b = lhs_result->u.i == rhs_result->u.i;
                     break;
