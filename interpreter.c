@@ -807,7 +807,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 }
                 case INFIX_OP_EQUAL: {
                     *result = objpool_get(&interp->_value_pool);
-                    /* Step 1: Try to compare int and bool directly. */
+                    /* Step 1: try to compare int and bool directly. */
                     if (lhs_result->type.type == TYPE_INT &&
                         rhs_result->type.type == TYPE_INT) {
                         (*result)->type = (struct type){.type = TYPE_BOOL};
@@ -823,7 +823,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                 cleanup_step1: /* Void. */
 
-                    /* Step 2: Try to use lhs's __eq__ method. */
+                    /* Step 2: try to use lhs's __eq__ method. */
                     if (lhs_result->type.type != TYPE_OBJECT) {
                         goto cleanup_step2;
                     }
@@ -853,8 +853,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 cleanup_step2:
                     arrfree(args);
 
+                cleanup_step3: /* Void. */
+
+                    /* Step 4: compare address of lhs and rhs. */
                     (*result)->type = (struct type){.type = TYPE_BOOL};
-                    (*result)->u.b = lhs_result->u.i == rhs_result->u.i;
+                    (*result)->u.b = lhs_result == rhs_result;
+
                     break;
                 }
                 case INFIX_OP_GREATER: {
