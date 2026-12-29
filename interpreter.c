@@ -351,6 +351,7 @@ static struct interpreter_error interpreter_eval_func(
     struct _interpreter_value **result) {
     struct interpreter_error err;
 
+    /* Check if func is function. */
     if (func->type.type != TYPE_FUNC) {
         return (struct interpreter_error){.kind = INTERPRETER_ERR_TYPE,
                                           .u.type_msg = "function expected"};
