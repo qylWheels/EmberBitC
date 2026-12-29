@@ -810,6 +810,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 }
                 case INFIX_OP_EQUAL: {
                     *result = objpool_get(&interp->_value_pool);
+
                     /* Step 1: try to compare int and bool directly. */
                     if (lhs_result->type.type == TYPE_INT &&
                         rhs_result->type.type == TYPE_INT) {
@@ -856,7 +857,34 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 cleanup_step2:
                     arrfree(args);
 
-                cleanup_step3: /* Void. */
+                    /* Step 3: try to use rhs's __eq__ method. */
+                    if (rhs_result->type.type != TYPE_OBJECT) {
+                        goto cleanup_step3;
+                    }
+                    /* Get rhs's __eq__ method. */
+                    int64_t rhs_eq_method_idx =
+                        shgeti(rhs_result->u.object.fields, "__eq__");
+                    if (rhs_eq_method_idx == -1) {
+                        goto cleanup_step3;
+                    }
+                    /* Add rhs to first argument. */
+                    arrput(args, rhs_result);
+                    /* Add lhs to second argument. */
+                    arrput(args, lhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp,
+                        rhs_result->u.object.fields[rhs_eq_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_step3;
+                    }
+                    /* Success, free arguments and break. */
+                    arrfree(args);
+                    break;
+
+                cleanup_step3:
+                    arrfree(args);
 
                     /* Step 4: compare address of lhs and rhs. */
                     (*result)->type = (struct type){.type = TYPE_BOOL};
