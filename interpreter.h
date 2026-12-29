@@ -33,7 +33,7 @@ struct _interpreter_value {
         int64_t i;
         struct _interpreter_value **arr;
         struct {
-            char ***params;
+            const char ***params;
             struct stmt **stmts;
         } func;
         struct {
