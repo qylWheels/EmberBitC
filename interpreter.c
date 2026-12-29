@@ -8,6 +8,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+const int CHECK_GC_THRESHOLD_EVERY_N_STMTS = 4;
+const int GC_VALUE_INC_COUNT_THRESHOLD = 256;
+const double GC_VALUE_INC_RATIO_THRESHOLD = 0.5;
+
 static struct interpreter_error
 interpreter_eval_top_def(struct interpreter *interp, struct top_def *top_def,
                          struct _interpreter_env *env);
@@ -295,6 +299,7 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     objpool_init(&interp->_value_pool, sizeof(struct _interpreter_value));
     interp->value_count_after_last_gc = objpool_count(&interp->_value_pool);
     interp->value_count_curr = objpool_count(&interp->_value_pool);
+    interp->gc_counter = 0;
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
@@ -406,6 +411,33 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_env *env, bool *ret,
                       struct _interpreter_value **retval) {
     struct interpreter_error err;
+
+    if (interp->gc_counter >= CHECK_GC_THRESHOLD_EVERY_N_STMTS) {
+        /* Check if needs gc. */
+        size_t curr_value_cnt = objpool_count(&interp->_value_pool);
+        size_t inc_val_cnt = curr_value_cnt - interp->value_count_after_last_gc;
+        double inc_val_ratio =
+            interp->value_count_after_last_gc == 0
+                ? GC_VALUE_INC_RATIO_THRESHOLD
+                : (double)inc_val_cnt /
+                      (double)interp->value_count_after_last_gc;
+        if (inc_val_cnt >= GC_VALUE_INC_COUNT_THRESHOLD ||
+            inc_val_ratio >= GC_VALUE_INC_RATIO_THRESHOLD) {
+            size_t before, after;
+            err = interpreter_gc(interp, &before, &after);
+            if (err.kind != INTERPRETER_ERR_OK) {
+                panic("Failed to gc");
+            }
+            interp->value_count_after_last_gc = after;
+        }
+
+        /* Reset gc counter. */
+        interp->gc_counter = 0;
+    }
+
+    /* Whenever stmt returns an error or a value, increment gc counter. */
+    interp->gc_counter++;
+
     switch (stmt->kind) {
         case STMT_ASSIGN: {
             /* Evaluate but not clone rhs. */
