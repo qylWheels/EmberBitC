@@ -67,8 +67,6 @@ struct interpreter {
     struct objpool _value_pool;
     /* Value count after last gc. */
     size_t value_count_after_last_gc;
-    /* Current value count. */
-    size_t value_count_curr;
     /* Counter for gc. */
     uint64_t gc_counter;
 };
