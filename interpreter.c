@@ -810,7 +810,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     int64_t lhs_add_method_idx =
                         shgeti(lhs_result->fields, "__add__");
                     if (lhs_add_method_idx == -1) {
-                        goto cleanup_step2;
+                        goto cleanup_op_add_step2;
                     }
                     /* Add lhs to first argument. */
                     arrput(args, lhs_result);
@@ -821,10 +821,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         interp, lhs_result->fields[lhs_add_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
-                        goto cleanup_step2;
+                        goto cleanup_op_add_step2;
                     }
 
-                cleanup_step2:
+                cleanup_op_add_step2:
                     arrfree(args);
 
                     break;
