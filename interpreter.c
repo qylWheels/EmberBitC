@@ -146,27 +146,25 @@ static void interpreter_gc_mark_obj(struct _interpreter_value *obj,
     /* Mark obj itself as active. */
     hmput(*active_objs, obj, true);
 
+    /* Mark fields of obj as active. */
+    for (uint64_t i = 0; i < shlenu(obj->fields); i++) {
+        interpreter_gc_mark_obj(obj->fields[i].value, active_objs);
+    }
+
     /* Mark children of obj as active recursively. */
     switch (obj->type.type) {
         case TYPE_NIL:
         case TYPE_BOOL:
         case TYPE_INT:
         case TYPE_FUNC:
-        case TYPE_CLASS: {
-            /* These types have no children. */
+        case TYPE_CLASS:
+        case TYPE_OBJECT: {
+            /* These types have no children values. */
             break;
         }
         case TYPE_ARRAY: {
             for (uint64_t i = 0; i < arrlenu(obj->u.arr); i++) {
                 interpreter_gc_mark_obj(obj->u.arr[i], active_objs);
-            }
-
-            break;
-        }
-        case TYPE_OBJECT: {
-            for (uint64_t i = 0; i < shlenu(obj->u.object.fields); i++) {
-                interpreter_gc_mark_obj(obj->u.object.fields[i].value,
-                                        active_objs);
             }
 
             break;
