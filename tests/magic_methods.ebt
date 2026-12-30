@@ -12,7 +12,6 @@ Int = class {
 };
 
 i = Int(10) + Int(20);
-print i;
 print i._n;
 i = Int(10) - Int(20);
 print i._n;
