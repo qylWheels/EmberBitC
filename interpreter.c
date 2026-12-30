@@ -855,7 +855,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         interp, lhs_result->fields[lhs_sub_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
-                        goto cleanup_op_add_step2;
+                        goto cleanup_op_sub_step2;
                     }
 
                 cleanup_op_sub_step2:
