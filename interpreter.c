@@ -268,7 +268,7 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
 
     /* Initialize builtin-in field names. */
     interp->_builtin_field_names = NULL;
-    char **int_field_names = NULL;
+    const char **int_field_names = NULL;
     arrput(int_field_names, "__eq__");
     hmput(interp->_builtin_field_names, (struct type){.type = TYPE_INT},
           int_field_names);
