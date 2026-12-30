@@ -400,7 +400,12 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                       struct _interpreter_value **retval) {
     struct interpreter_error err;
 
-    if (interp->gc_counter >= CHECK_GC_THRESHOLD_EVERY_N_STMTS) {
+    /* Only check if needs gc if env is the root environment. Otherwise gc will
+     * free temporary values such as lhs_result in EXPR_INFIX during expression
+     * evaluation process, which may cause incorrect behaviors such as dangling
+     * pointers. */
+    if (env == &interp->_root_env &&
+        interp->gc_counter >= CHECK_GC_THRESHOLD_EVERY_N_STMTS) {
         /* Check if needs gc. */
         size_t curr_value_cnt = objpool_count(&interp->_value_pool);
         size_t inc_val_cnt = curr_value_cnt - interp->value_count_after_last_gc;
