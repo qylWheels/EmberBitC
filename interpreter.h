@@ -28,6 +28,11 @@ struct interpreter_error {
 
 struct _interpreter_value {
     struct type type;
+    /* Everything in EmberBit is an object. */
+    struct {
+        const char *key;                  /* Field name. */
+        struct _interpreter_value *value; /* Field value. */
+    } *fields;
     union {
         bool b;
         int64_t i;
@@ -42,12 +47,6 @@ struct _interpreter_value {
                 struct expr *value;
             } *fields;
         } class;
-        struct {
-            struct {
-                const char *key;                  /* Field name. */
-                struct _interpreter_value *value; /* Field value. */
-            } *fields;
-        } object;
     } u;
 };
 
