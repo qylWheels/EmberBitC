@@ -265,10 +265,24 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     objpool_init(&interp->_value_pool, sizeof(struct _interpreter_value));
     interp->value_count_after_last_gc = objpool_count(&interp->_value_pool);
     interp->gc_counter = 0;
+
+    /* Initialize builtin-in field names. */
+    interp->_builtin_field_names = NULL;
+    char **int_field_names = NULL;
+    arrput(int_field_names, "__eq__");
+    hmput(interp->_builtin_field_names, (struct type){.type = TYPE_INT},
+          int_field_names);
+
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
 struct interpreter_error interpreter_deinit(struct interpreter *interp) {
+    /* Free builtin-in field names. */
+    for (size_t i = 0; i < hmlenu(interp->_builtin_field_names); i++) {
+        arrfree(interp->_builtin_field_names[i].value);
+    }
+    hmfree(interp->_builtin_field_names);
+
     objpool_deinit(&interp->_value_pool);
     interp->_top_defs = NULL;
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
