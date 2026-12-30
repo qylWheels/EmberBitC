@@ -67,6 +67,12 @@ struct interpreter {
     size_t value_count_after_last_gc;
     /* Counter for gc. */
     uint64_t gc_counter;
+
+    /* Built-in field names for builtin types. */
+    struct {
+        struct type key;    /* Type. */
+        const char **value; /* Field names. */
+    } *_builtin_field_names;
 };
 
 /* Error reporting. */
