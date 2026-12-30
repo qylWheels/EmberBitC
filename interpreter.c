@@ -690,14 +690,17 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_env *env,
                       struct _interpreter_value **result) {
     struct interpreter_error err;
+
+    /* Initialize result. */
+    *result = objpool_get(&interp->_value_pool);
+    (*result)->fields = NULL;
+
     switch (expr->kind) {
         case EXPR_NIL: {
-            *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_NIL};
             break;
         }
         case EXPR_INT_LIT: {
-            *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_INT};
             (*result)->u.i = expr->u.i;
             break;
@@ -718,7 +721,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         case EXPR_ARRAY: {
-            *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_ARRAY};
             (*result)->u.arr = NULL;
 
@@ -779,8 +781,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     .u.type_msg = "lhs and rhs must both have bool type"};
             }
 
-            *result = objpool_get(&interp->_value_pool);
-
             switch (expr->u.infix.op) {
                 case INFIX_OP_ADD: {
                     (*result)->type = (struct type){.type = TYPE_INT};
@@ -813,8 +813,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case INFIX_OP_EQUAL: {
-                    *result = objpool_get(&interp->_value_pool);
-
                     /* Step 1: try to compare int and bool directly. */
                     if (lhs_result->type.type == TYPE_INT &&
                         rhs_result->type.type == TYPE_INT) {
@@ -1053,8 +1051,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             break;
                         }
                         case TYPE_CLASS: {
-                            *result = objpool_get(&interp->_value_pool);
-
                             (*result)->type =
                                 (struct type){.type = TYPE_OBJECT};
                             (*result)->fields = NULL;
@@ -1135,7 +1131,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         case EXPR_FUNC: {
-            *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_FUNC};
             (*result)->u.func.params = &expr->u.func.params;
             (*result)->u.func.stmts = &expr->u.func.stmts;
@@ -1143,7 +1138,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
         case EXPR_CLASS: {
-            *result = objpool_get(&interp->_value_pool);
             (*result)->type = (struct type){.type = TYPE_CLASS};
             (*result)->u.class.fields = NULL;
 
@@ -1160,5 +1154,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             break;
         }
     }
+
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
