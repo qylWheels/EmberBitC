@@ -1124,6 +1124,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 (struct type){.type = TYPE_OBJECT};
                             (*result)->fields = NULL;
 
+                            /* Set magic fields. */
+                            shput((*result)->fields, "__class__", base_val);
+
                             /* Set object fields to default values that user
                              * defined. */
                             for (size_t i = 0;
