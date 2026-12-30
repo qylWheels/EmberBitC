@@ -845,9 +845,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                     /* Step 2: try to use lhs's __eq__ method. */
                     struct _interpreter_value **args = NULL;
-                    if (lhs_result->type.type != TYPE_OBJECT) {
-                        goto cleanup_step2;
-                    }
                     /* Get lhs's __eq__ method. */
                     int64_t lhs_eq_method_idx =
                         shgeti(lhs_result->fields, "__eq__");
@@ -873,9 +870,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     arrfree(args);
 
                     /* Step 3: try to use rhs's __eq__ method. */
-                    if (rhs_result->type.type != TYPE_OBJECT) {
-                        goto cleanup_step3;
-                    }
                     /* Get rhs's __eq__ method. */
                     int64_t rhs_eq_method_idx =
                         shgeti(rhs_result->fields, "__eq__");
