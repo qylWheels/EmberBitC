@@ -480,8 +480,8 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
 
                     /* Find field. */
-                    int64_t idx = shgeti(obj_value->u.object.fields,
-                                         stmt->u.assign.u.field_id);
+                    int64_t idx =
+                        shgeti(obj_value->fields, stmt->u.assign.u.field_id);
                     if (idx == -1) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_FIELD,
@@ -489,7 +489,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     }
 
                     /* Set field value. */
-                    obj_value->u.object.fields[idx].value = result;
+                    obj_value->fields[idx].value = result;
 
                     break;
                 }
