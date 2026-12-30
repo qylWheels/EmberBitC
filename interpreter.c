@@ -417,7 +417,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 ? GC_VALUE_INC_RATIO_THRESHOLD
                 : (double)inc_val_cnt /
                       (double)interp->value_count_after_last_gc;
-        if (inc_val_cnt >= GC_VALUE_INC_COUNT_THRESHOLD ||
+        if (inc_val_cnt >= GC_VALUE_INC_COUNT_THRESHOLD &&
             inc_val_ratio >= GC_VALUE_INC_RATIO_THRESHOLD) {
             size_t before, after;
             err = interpreter_gc(interp, env, &before, &after);
