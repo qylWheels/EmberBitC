@@ -827,6 +827,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                 cleanup_op_add_step2:
                     arrfree(args);
 
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_SUB: {
@@ -860,6 +862,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                 cleanup_op_sub_step2:
                     arrfree(args);
+
+                    /* TODO: Add fallback. */
 
                     break;
                 }
