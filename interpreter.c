@@ -838,7 +838,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
                     /* Get lhs's __eq__ method. */
                     int64_t lhs_eq_method_idx =
-                        shgeti(lhs_result->u.object.fields, "__eq__");
+                        shgeti(lhs_result->fields, "__eq__");
                     if (lhs_eq_method_idx == -1) {
                         goto cleanup_step2;
                     }
@@ -848,8 +848,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     arrput(args, rhs_result);
                     /* Call. */
                     err = interpreter_eval_func(
-                        interp,
-                        lhs_result->u.object.fields[lhs_eq_method_idx].value,
+                        interp, lhs_result->fields[lhs_eq_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_step2;
@@ -867,7 +866,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
                     /* Get rhs's __eq__ method. */
                     int64_t rhs_eq_method_idx =
-                        shgeti(rhs_result->u.object.fields, "__eq__");
+                        shgeti(rhs_result->fields, "__eq__");
                     if (rhs_eq_method_idx == -1) {
                         goto cleanup_step3;
                     }
@@ -877,8 +876,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     arrput(args, lhs_result);
                     /* Call. */
                     err = interpreter_eval_func(
-                        interp,
-                        rhs_result->u.object.fields[rhs_eq_method_idx].value,
+                        interp, rhs_result->fields[rhs_eq_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_step3;
@@ -930,15 +928,15 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     }
 
                     /* Find field. */
-                    int idx = shgeti(lhs_result->u.object.fields,
-                                     expr->u.infix.rhs->u.id);
+                    int idx =
+                        shgeti(lhs_result->fields, expr->u.infix.rhs->u.id);
                     if (idx == -1) {
                         return (struct interpreter_error){
                             .kind = INTERPRETER_ERR_FIELD,
                             .u.field_msg = "field not found"};
                     }
                     struct _interpreter_value *field_result =
-                        lhs_result->u.object.fields[idx].value;
+                        lhs_result->fields[idx].value;
 
                     /* Set result. Don't clone it. */
                     *result = field_result;
@@ -1059,7 +1057,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                             (*result)->type =
                                 (struct type){.type = TYPE_OBJECT};
-                            (*result)->u.object.fields = NULL;
+                            (*result)->fields = NULL;
 
                             /* Set object fields to default values that user
                              * defined. */
@@ -1070,10 +1068,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                     interp, base_val->u.class.fields[i].value,
                                     env, &field_default_val);
                                 if (err.kind != INTERPRETER_ERR_OK) {
-                                    shfree((*result)->u.object.fields);
+                                    shfree((*result)->fields);
                                     return err;
                                 }
-                                shput((*result)->u.object.fields,
+                                shput((*result)->fields,
                                       base_val->u.class.fields[i].key,
                                       field_default_val);
                             }
@@ -1091,7 +1089,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                     interp, &expr->u.suffix.u.args[i], env,
                                     &arg);
                                 if (err.kind != INTERPRETER_ERR_OK) {
-                                    shfree((*result)->u.object.fields);
+                                    shfree((*result)->fields);
                                     arrfree(args);
                                     return err;
                                 }
@@ -1099,9 +1097,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             }
                             /* Get __init__ method. */
                             int64_t init_method_idx =
-                                shgeti((*result)->u.object.fields, "__init__");
+                                shgeti((*result)->fields, "__init__");
                             if (init_method_idx == -1) {
-                                shfree((*result)->u.object.fields);
+                                shfree((*result)->fields);
                                 arrfree(args);
                                 return err;
                             }
@@ -1112,12 +1110,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             struct _interpreter_value *init_result;
                             err = interpreter_eval_func(
                                 interp,
-                                (*result)
-                                    ->u.object.fields[init_method_idx]
-                                    .value,
-                                env, &args, &init_result);
+                                (*result)->fields[init_method_idx].value, env,
+                                &args, &init_result);
                             if (err.kind != INTERPRETER_ERR_OK) {
-                                shfree((*result)->u.object.fields);
+                                shfree((*result)->fields);
                                 arrfree(args);
                                 return err;
                             }
