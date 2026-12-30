@@ -253,6 +253,9 @@ interpreter_gc(struct interpreter *interp, struct _interpreter_env *active_env,
     /* Count objects after gc. */
     *obj_count_after = objpool_count(&interp->_value_pool);
 
+    /* FIXME: DEBUG PRINT. */
+    printf("GC: %llu -> %llu\n", *obj_count_before, *obj_count_after);
+
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
 
