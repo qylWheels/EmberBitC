@@ -208,36 +208,28 @@ static void interpreter_gc_collect_all_objs(const void *obj, void *ctx) {
     return;
 }
 
-static struct interpreter_error interpreter_gc(struct interpreter *interp,
-                                               size_t *obj_count_before,
-                                               size_t *obj_count_after) {
+/* Garbage collect.
+ * We only need to mark all objects in active environments(active environment:
+ * environment which in chain that start from current environment to root
+ * environment, tracked by parent pointer) as active. Because environments which
+ * not in this chain will never be used in future. */
+static struct interpreter_error
+interpreter_gc(struct interpreter *interp, struct _interpreter_env *active_env,
+               size_t *obj_count_before, size_t *obj_count_after) {
     /* Count objects before gc. */
     *obj_count_before = objpool_count(&interp->_value_pool);
 
     /* Active objects. */
     struct active_obj *active_objs = NULL;
 
-    /* Environment queue for BFS. */
-    struct _interpreter_env **env_queue = NULL;
-    size_t p = 0; /* We won't use arrdel, instead, we'll use p to track the
-                     front of the queue to get high performance. */
-    arrput(env_queue, &interp->_root_env);
-
-    /* BFS. */
-    while (p < arrlenu(env_queue)) {
-        /* Get front of queue. */
-        struct _interpreter_env *env = env_queue[p];
-        p++;
-
-        /* Add children to queue. */
-        for (uint64_t i = 0; i < arrlenu(env->children); i++) {
-            arrput(env_queue, &env->children[i]);
+    /* Mark all objects in active environments as active. */
+    while (active_env != NULL) {
+        /* Add active object of current env to active_objs. */
+        for (uint64_t i = 0; i < shlenu(active_env->env); i++) {
+            interpreter_gc_mark_obj(active_env->env[i].value, &active_objs);
         }
 
-        /* Add active object of current env to set. */
-        for (uint64_t i = 0; i < shlenu(env->env); i++) {
-            interpreter_gc_mark_obj(env->env[i].value, &active_objs);
-        }
+        active_env = active_env->parent;
     }
 
     /* Collect all objects. */
@@ -254,9 +246,6 @@ static struct interpreter_error interpreter_gc(struct interpreter *interp,
 
     /* Free all objects array. */
     arrfree(all_objs);
-
-    /* Free environment queue. */
-    arrfree(env_queue);
 
     /* Free active set. */
     hmfree(active_objs);
@@ -423,7 +412,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
         if (inc_val_cnt >= GC_VALUE_INC_COUNT_THRESHOLD ||
             inc_val_ratio >= GC_VALUE_INC_RATIO_THRESHOLD) {
             size_t before, after;
-            err = interpreter_gc(interp, &before, &after);
+            err = interpreter_gc(interp, env, &before, &after);
             if (err.kind != INTERPRETER_ERR_OK) {
                 panic("Failed to gc");
             }
@@ -694,7 +683,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
         }
         case STMT_GC: {
             size_t before, after;
-            err = interpreter_gc(interp, &before, &after);
+            err = interpreter_gc(interp, env, &before, &after);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
