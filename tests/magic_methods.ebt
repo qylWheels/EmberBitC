@@ -1,0 +1,13 @@
+Int = class {
+    _n = nil;
+    __init__ = func(self, n) {
+        self._n = n;
+    };
+    __add__ = func(self, other) {
+        return Int(self._n + other._n);
+    };
+};
+
+i = Int(10) + Int(20);
+print i;
+print i._n;
