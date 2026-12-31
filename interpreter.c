@@ -868,8 +868,39 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case INFIX_OP_MUL: {
-                    (*result)->type = (struct type){.type = TYPE_INT};
-                    (*result)->u.i = lhs_result->u.i * rhs_result->u.i;
+                    /* Step 1: try to multiply int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_INT};
+                        (*result)->u.i = lhs_result->u.i * rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __mul__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __mul__ method. */
+                    int64_t lhs_mul_method_idx =
+                        shgeti(lhs_result->fields, "__mul__");
+                    if (lhs_mul_method_idx == -1) {
+                        goto cleanup_op_mul_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_mul_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_mul_step2;
+                    }
+
+                cleanup_op_mul_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_DIV: {
