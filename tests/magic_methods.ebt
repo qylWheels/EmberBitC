@@ -55,8 +55,8 @@ Array = class {
     __init__ = func(self, arr) {
         self._inner = arr;
     };
-    __getitem__ = func(self, x) {
-        return self._inner[x];
+    __getitem__ = func(self, idx) {
+        return self._inner[idx];
     };
 };
 arr = Array([1, 2, 3]);
