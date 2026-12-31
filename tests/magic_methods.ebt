@@ -9,6 +9,9 @@ Int = class {
     __sub__ = func(self, other) {
         return Int(self._n - other._n);
     };
+    __mul__ = func(self, other) {
+        return Int(self._n * other._n);
+    };
 };
 
 print Int == Int(1).__class__;
@@ -17,4 +20,6 @@ print Int(1).__class__ == Int(2).__class__;
 i = Int(10) + Int(20);
 print i._n;
 i = Int(10) - Int(20);
+print i._n;
+i = Int(10) * Int(20);
 print i._n;
