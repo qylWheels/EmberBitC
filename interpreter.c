@@ -1258,12 +1258,6 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
-                    if (base_val->type.type != TYPE_FUNC &&
-                        base_val->type.type != TYPE_CLASS) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "not a valid callable expression"};
-                    }
 
                     switch (base_val->type.type) {
                         case TYPE_FUNC: {
@@ -1381,7 +1375,41 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             break;
                         }
                         default: {
-                            unreachable();
+                            struct _interpreter_value **args = NULL;
+                            /* Get __call__ method. */
+                            int64_t call_method_idx =
+                                shgeti(base_val->fields, "__call__");
+                            if (call_method_idx == -1) {
+                                goto cleanup_op_call_step2;
+                            }
+                            /* Add object to first argument. */
+                            arrput(args, base_val);
+                            /* Evaluate other arguments. */
+                            for (uint64_t i = 0;
+                                 i < arrlenu(expr->u.suffix.u.args); i++) {
+                                struct _interpreter_value *arg;
+                                err = interpreter_eval_expr(
+                                    interp, &expr->u.suffix.u.args[i], env,
+                                    &arg);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    goto cleanup_op_call_step2;
+                                }
+                                arrput(args, arg);
+                            }
+                            /* Call. */
+                            err = interpreter_eval_func(
+                                interp, base_val->fields[call_method_idx].value,
+                                env, &args, result);
+                            if (err.kind != INTERPRETER_ERR_OK) {
+                                goto cleanup_op_call_step2;
+                            }
+                            break;
+
+                        cleanup_op_call_step2:
+                            arrfree(args);
+
+                            /* TODO: Add fallback. */
+
                             break;
                         }
                     }
