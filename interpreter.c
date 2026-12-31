@@ -1226,14 +1226,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         return err;
                     }
 
+                    /* Step 1: try to access array directly. */
                     /* Check base and index type. */
                     if (expr_val->type.type != TYPE_ARRAY ||
                         index_result->type.type != TYPE_INT) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "not a valid index expression"};
+                        goto cleanup_op_index_step1;
                     }
-
                     /* Check index range. */
                     if (index_result->u.i < 0 ||
                         index_result->u.i >=
@@ -1242,11 +1240,39 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                             .kind = INTERPRETER_ERR_INDEX,
                             .u.index_msg = "array index out of range"};
                     }
-
                     /* Get array element. Don't clone it. */
                     struct _interpreter_value *val =
                         expr_val->u.arr[index_result->u.i];
                     *result = val;
+                    break;
+
+                cleanup_op_index_step1: /* Void. */
+
+                    /* Step 2: try to call __getitem__. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get __getitem__ method. */
+                    int64_t getitem_method_idx =
+                        shgeti(expr_val->fields, "__getitem__");
+                    if (getitem_method_idx == -1) {
+                        goto cleanup_op_index_step2;
+                    }
+                    /* Add base to first argument. */
+                    arrput(args, expr_val);
+                    /* Add index to second argument. */
+                    arrput(args, index_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, expr_val->fields[getitem_method_idx].value, env,
+                        &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_index_step2;
+                    }
+                    break;
+
+                cleanup_op_index_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
 
                     break;
                 }
