@@ -819,6 +819,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_add_step2;
                     }
+                    break;
 
                 cleanup_op_add_step2:
                     arrfree(args);
@@ -855,6 +856,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_sub_step2;
                     }
+                    break;
 
                 cleanup_op_sub_step2:
                     arrfree(args);
@@ -891,6 +893,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_mul_step2;
                     }
+                    break;
 
                 cleanup_op_mul_step2:
                     arrfree(args);
@@ -927,6 +930,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_div_step2;
                     }
+                    break;
 
                 cleanup_op_div_step2:
                     arrfree(args);
@@ -963,6 +967,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_lt_step2;
                     }
+                    break;
 
                 cleanup_op_lt_step2:
                     arrfree(args);
@@ -999,6 +1004,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_le_step2;
                     }
+                    break;
 
                 cleanup_op_le_step2:
                     arrfree(args);
@@ -1109,6 +1115,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_ge_step2;
                     }
+                    break;
 
                 cleanup_op_ge_step2:
                     arrfree(args);
@@ -1145,6 +1152,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         goto cleanup_op_gt_step2;
                     }
+                    break;
 
                 cleanup_op_gt_step2:
                     arrfree(args);
