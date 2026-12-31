@@ -48,3 +48,16 @@ print Int(101) < Int(202);
 print Int(101) >= Int(202);
 print Int(101) > Int(202);
 print Int(90)(1, 2)(1, 2)(1, 2)(1, 1)._n;
+
+Array = class {
+    _inner = nil;
+
+    __init__ = func(self, arr) {
+        self._inner = arr;
+    };
+    __getitem__ = func(self, x) {
+        return self._inner[x];
+    };
+};
+arr = Array([1, 2, 3]);
+print arr[2];
