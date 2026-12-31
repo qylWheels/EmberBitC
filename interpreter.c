@@ -776,9 +776,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             /* TODO: Do not check int or bool because magic methods can handle
              * other types, such as __eq__, __lt__, etc. */
             bool is_int_op =
-                (op == INFIX_OP_DIV || op == INFIX_OP_LESS ||
-                 op == INFIX_OP_LESS_EQUAL || op == INFIX_OP_GREATER ||
-                 op == INFIX_OP_GREATER_EQUAL || op == INFIX_OP_NOT_EQUAL);
+                (op == INFIX_OP_LESS || op == INFIX_OP_LESS_EQUAL ||
+                 op == INFIX_OP_GREATER || op == INFIX_OP_GREATER_EQUAL ||
+                 op == INFIX_OP_NOT_EQUAL);
             bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
             if (is_int_op && (lhs_result->type.type != TYPE_INT ||
                               rhs_result->type.type != TYPE_INT)) {
@@ -903,8 +903,39 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case INFIX_OP_DIV: {
-                    (*result)->type = (struct type){.type = TYPE_INT};
-                    (*result)->u.i = lhs_result->u.i / rhs_result->u.i;
+                    /* Step 1: try to divide int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_INT};
+                        (*result)->u.i = lhs_result->u.i / rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __div__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __div__ method. */
+                    int64_t lhs_div_method_idx =
+                        shgeti(lhs_result->fields, "__div__");
+                    if (lhs_div_method_idx == -1) {
+                        goto cleanup_op_div_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_div_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_div_step2;
+                    }
+
+                cleanup_op_div_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_LESS: {
