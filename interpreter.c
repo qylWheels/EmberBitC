@@ -1022,7 +1022,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         break;
                     }
 
-                cleanup_step1: /* Void. */
+                cleanup_op_eq_step1: /* Void. */
 
                     /* Step 2: try to use lhs's __eq__ method. */
                     struct _interpreter_value **args = NULL;
@@ -1030,7 +1030,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     int64_t lhs_eq_method_idx =
                         shgeti(lhs_result->fields, "__eq__");
                     if (lhs_eq_method_idx == -1) {
-                        goto cleanup_step2;
+                        goto cleanup_op_eq_step2;
                     }
                     /* Add lhs to first argument. */
                     arrput(args, lhs_result);
@@ -1041,13 +1041,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         interp, lhs_result->fields[lhs_eq_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
-                        goto cleanup_step2;
+                        goto cleanup_op_eq_step2;
                     }
                     /* Success, free arguments and break. */
                     arrfree(args);
                     break;
 
-                cleanup_step2:
+                cleanup_op_eq_step2:
                     arrfree(args);
 
                     /* Step 3: try to use rhs's __eq__ method. */
@@ -1055,7 +1055,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     int64_t rhs_eq_method_idx =
                         shgeti(rhs_result->fields, "__eq__");
                     if (rhs_eq_method_idx == -1) {
-                        goto cleanup_step3;
+                        goto cleanup_op_eq_step3;
                     }
                     /* Add rhs to first argument. */
                     arrput(args, rhs_result);
@@ -1066,13 +1066,13 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         interp, rhs_result->fields[rhs_eq_method_idx].value,
                         env, &args, result);
                     if (err.kind != INTERPRETER_ERR_OK) {
-                        goto cleanup_step3;
+                        goto cleanup_op_eq_step3;
                     }
                     /* Success, free arguments and break. */
                     arrfree(args);
                     break;
 
-                cleanup_step3:
+                cleanup_op_eq_step3:
                     arrfree(args);
 
                     /* Step 4: compare address of lhs and rhs. */
