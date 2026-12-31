@@ -775,10 +775,7 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             /* Check type according to operator. */
             /* TODO: Do not check int or bool because magic methods can handle
              * other types, such as __eq__, __lt__, etc. */
-            bool is_int_op =
-                (op == INFIX_OP_LESS || op == INFIX_OP_LESS_EQUAL ||
-                 op == INFIX_OP_GREATER || op == INFIX_OP_GREATER_EQUAL ||
-                 op == INFIX_OP_NOT_EQUAL);
+            bool is_int_op = (op == INFIX_OP_NOT_EQUAL);
             bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
             if (is_int_op && (lhs_result->type.type != TYPE_INT ||
                               rhs_result->type.type != TYPE_INT)) {
@@ -939,13 +936,75 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                     break;
                 }
                 case INFIX_OP_LESS: {
-                    (*result)->type = (struct type){.type = TYPE_BOOL};
-                    (*result)->u.b = lhs_result->u.i < rhs_result->u.i;
+                    /* Step 1: try to compare int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.i < rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __lt__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __lt__ method. */
+                    int64_t lhs_lt_method_idx =
+                        shgeti(lhs_result->fields, "__lt__");
+                    if (lhs_lt_method_idx == -1) {
+                        goto cleanup_op_lt_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_lt_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_lt_step2;
+                    }
+
+                cleanup_op_lt_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_LESS_EQUAL: {
-                    (*result)->type = (struct type){.type = TYPE_BOOL};
-                    (*result)->u.b = lhs_result->u.i <= rhs_result->u.i;
+                    /* Step 1: try to compare int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.i <= rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __le__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __le__ method. */
+                    int64_t lhs_le_method_idx =
+                        shgeti(lhs_result->fields, "__le__");
+                    if (lhs_le_method_idx == -1) {
+                        goto cleanup_op_le_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_le_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_le_step2;
+                    }
+
+                cleanup_op_le_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_EQUAL: {
@@ -1022,14 +1081,76 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                     break;
                 }
-                case INFIX_OP_GREATER: {
-                    (*result)->type = (struct type){.type = TYPE_BOOL};
-                    (*result)->u.b = lhs_result->u.i > rhs_result->u.i;
+                case INFIX_OP_GREATER_EQUAL: {
+                    /* Step 1: try to compare int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.i >= rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __ge__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __ge__ method. */
+                    int64_t lhs_ge_method_idx =
+                        shgeti(lhs_result->fields, "__ge__");
+                    if (lhs_ge_method_idx == -1) {
+                        goto cleanup_op_ge_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_ge_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_ge_step2;
+                    }
+
+                cleanup_op_ge_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
-                case INFIX_OP_GREATER_EQUAL: {
-                    (*result)->type = (struct type){.type = TYPE_BOOL};
-                    (*result)->u.b = lhs_result->u.i >= rhs_result->u.i;
+                case INFIX_OP_GREATER: {
+                    /* Step 1: try to compare int directly. */
+                    if (lhs_result->type.type == TYPE_INT &&
+                        rhs_result->type.type == TYPE_INT) {
+                        (*result)->type = (struct type){.type = TYPE_BOOL};
+                        (*result)->u.b = lhs_result->u.i > rhs_result->u.i;
+                        break;
+                    }
+
+                    /* Step 2: try to use lhs's __gt__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get lhs's __gt__ method. */
+                    int64_t lhs_gt_method_idx =
+                        shgeti(lhs_result->fields, "__gt__");
+                    if (lhs_gt_method_idx == -1) {
+                        goto cleanup_op_gt_step2;
+                    }
+                    /* Add lhs to first argument. */
+                    arrput(args, lhs_result);
+                    /* Add rhs to second argument. */
+                    arrput(args, rhs_result);
+                    /* Call. */
+                    err = interpreter_eval_func(
+                        interp, lhs_result->fields[lhs_gt_method_idx].value,
+                        env, &args, result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_op_gt_step2;
+                    }
+
+                cleanup_op_gt_step2:
+                    arrfree(args);
+
+                    /* TODO: Add fallback. */
+
                     break;
                 }
                 case INFIX_OP_NOT_EQUAL: {
