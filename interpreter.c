@@ -776,10 +776,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             /* TODO: Do not check int or bool because magic methods can handle
              * other types, such as __eq__, __lt__, etc. */
             bool is_int_op =
-                (op == INFIX_OP_MUL || op == INFIX_OP_DIV ||
-                 op == INFIX_OP_LESS || op == INFIX_OP_LESS_EQUAL ||
-                 op == INFIX_OP_GREATER || op == INFIX_OP_GREATER_EQUAL ||
-                 op == INFIX_OP_NOT_EQUAL);
+                (op == INFIX_OP_DIV || op == INFIX_OP_LESS ||
+                 op == INFIX_OP_LESS_EQUAL || op == INFIX_OP_GREATER ||
+                 op == INFIX_OP_GREATER_EQUAL || op == INFIX_OP_NOT_EQUAL);
             bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
             if (is_int_op && (lhs_result->type.type != TYPE_INT ||
                               rhs_result->type.type != TYPE_INT)) {
