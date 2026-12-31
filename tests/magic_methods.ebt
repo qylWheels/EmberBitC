@@ -12,6 +12,9 @@ Int = class {
     __mul__ = func(self, other) {
         return Int(self._n * other._n);
     };
+    __div__ = func(self, other) {
+        return Int(self._n / other._n);
+    };
 };
 
 print Int == Int(1).__class__;
@@ -22,4 +25,6 @@ print i._n;
 i = Int(10) - Int(20);
 print i._n;
 i = Int(10) * Int(20);
+print i._n;
+i = Int(200) / Int(40);
 print i._n;
