@@ -27,6 +27,9 @@ Int = class {
     __gt__ = func(self, other) {
         return self._n > other._n;
     };
+    __call__ = func(self, x, y) {
+        return Int(self._n + x + y);
+    };
 };
 
 print Int == Int(1).__class__;
@@ -44,3 +47,4 @@ print Int(101) <= Int(202);
 print Int(101) < Int(202);
 print Int(101) >= Int(202);
 print Int(101) > Int(202);
+print Int(90)(1, 2)(1, 2)(1, 2)(1, 1)._n;
