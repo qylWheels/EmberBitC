@@ -1010,8 +1010,7 @@ static struct parser_error parser_parse_class_expr(struct parser *p,
         if (perr.kind != PARSER_ERR_OK) {
             goto cleanup;
         }
-        if (field.kind != STMT_ASSIGN ||
-            field.u.assign.lvalue_type != ASSIGN_STMT_LVALUE_ID) {
+        if (field.kind != STMT_ASSIGN || field.u.assign.lhs.kind != EXPR_ID) {
             perr = (struct parser_error){
                 .kind = PARSER_ERR_SYNTAX,
                 .line = tok.line,
@@ -1020,9 +1019,9 @@ static struct parser_error parser_parse_class_expr(struct parser *p,
             goto cleanup;
         }
         struct expr *e = objpool_get(&p->exprpool);
-        e->kind = field.u.assign.e.kind;
-        e->u = field.u.assign.e.u;
-        shput(expr->u.class_fields, field.u.assign.lhs_base.u.id, e);
+        e->kind = field.u.assign.rhs.kind;
+        e->u = field.u.assign.rhs.u;
+        shput(expr->u.class_fields, field.u.assign.lhs.u.id, e);
     }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
