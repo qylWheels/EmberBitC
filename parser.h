@@ -114,13 +114,8 @@ struct stmt {
     enum stmt_kind kind;
     union {
         struct {
-            enum assign_stmt_lvalue_type lvalue_type;
-            struct expr lhs_base;
-            union {
-                struct expr index;
-                const char *field_id;
-            } u;
-            struct expr e;
+            struct expr lhs;
+            struct expr rhs;
         } assign;
         struct {
             struct expr e;

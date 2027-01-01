@@ -253,71 +253,11 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
     struct lexer_error lerr;
     struct parser_error perr;
 
-    /* Initialize lvalue type to ID. */
-    stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_ID;
+    stmt->kind = STMT_ASSIGN;
 
-    /* Lhs base expression. */
-    perr = parser_parse_expr(p, &stmt->u.assign.lhs_base, 0);
+    /* Lhs. */
+    perr = parser_parse_expr(p, &stmt->u.assign.lhs, 0);
     handle_parse_err(perr);
-
-    /* Check next token type. */
-    lerr = lexer_peek_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    switch (tok.type) {
-        case TOKEN_SB_LEFT_SQUARE_BRACKET: {
-            stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_INDEX;
-
-            /* Skip '[' token. */
-            (void)lexer_skip_token(p->lexer);
-
-            /* Parse index expression. */
-            struct parser_error perr;
-            struct expr index_expr;
-            perr = parser_parse_expr(p, &index_expr, 0);
-            handle_parse_err(perr);
-            stmt->u.assign.u.index = index_expr;
-
-            /* Eat ']' token. */
-            lerr = lexer_next_token(p->lexer, &tok);
-            handle_lex_err(lerr);
-            if (tok.type != TOKEN_SB_RIGHT_SQUARE_BRACKET) {
-                return (struct parser_error){
-                    .kind = PARSER_ERR_SYNTAX,
-                    .line = tok.line,
-                    .col = tok.col,
-                    .u.msg = "expected ']' in index expression"};
-            }
-
-            break;
-        }
-        case TOKEN_SB_DOT: {
-            stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_MEMBER;
-
-            /* Skip '.' token. */
-            (void)lexer_skip_token(p->lexer);
-
-            /* Parse field identifier. */
-            struct token field_id;
-            lerr = lexer_next_token(p->lexer, &field_id);
-            handle_lex_err(lerr);
-            if (field_id.type != TOKEN_ID) {
-                return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
-                                             .line = field_id.line,
-                                             .col = field_id.col,
-                                             .u.msg =
-                                                 "expected field identifier"};
-            }
-            stmt->u.assign.u.field_id = strpool_get(
-                &p->strpool, field_id.u.id_start, field_id.u.id_end);
-
-            break;
-        }
-        default: {
-            /* Trivial case. */
-
-            break;
-        }
-    }
 
     /* "=" */
     lerr = lexer_next_token(p->lexer, &tok);
@@ -330,13 +270,9 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
                                          "expected '=' in const definition"};
     }
 
-    /* Expression. */
-    struct expr expr;
-    perr = parser_parse_expr(p, &expr, 0);
+    /* Rhs. */
+    perr = parser_parse_expr(p, &stmt->u.assign.rhs, 0);
     handle_parse_err(perr);
-
-    stmt->kind = STMT_ASSIGN;
-    stmt->u.assign.e = expr;
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }
