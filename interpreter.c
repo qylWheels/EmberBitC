@@ -432,29 +432,116 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 return err;
             }
 
-            /* If lhs is identifier and it is not found in env, create one. */
-            struct _interpreter_value *lhs_val;
-            if (stmt->u.assign.lhs.kind == EXPR_ID) {
-                lhs_val = interpreter_find_value(env, stmt->u.assign.lhs.u.id);
-                if (lhs_val == NULL) {
-                    lhs_val = objpool_get(&interp->_value_pool);
-                }
-            } else {
-                /* Otherwise, evaluate lhs. */
-                err = interpreter_eval_expr(interp, &stmt->u.assign.lhs, env,
-                                            &lhs_val);
-                if (err.kind != INTERPRETER_ERR_OK) {
-                    return err;
-                }
-            }
+            switch (stmt->u.assign.lhs.kind) {
+                case EXPR_ID: {
+                    /* If lhs is identifier and it is not found in env, create
+                     * one. */
+                    struct _interpreter_value *lhs_val =
+                        interpreter_find_value(env, stmt->u.assign.lhs.u.id);
+                    if (lhs_val == NULL) {
+                        lhs_val = objpool_get(&interp->_value_pool);
+                    }
 
-            /* We have got lhs's value, i.e. lhs's reference. Now we can assign
-             * rhs's value to it. */
-            *lhs_val = *rhs_val;
+                    /* If the binding already exists, update it. */
+                    shput(env->env, stmt->u.assign.lhs.u.id, rhs_val);
 
-            /* Add binding to env if lhs is identifier. */
-            if (stmt->u.assign.lhs.kind == EXPR_ID) {
-                shput(env->env, stmt->u.assign.lhs.u.id, lhs_val);
+                    break;
+                }
+                case EXPR_INFIX: {
+                    if (stmt->u.assign.lhs.u.infix.op != INFIX_OP_GET_MEMBER) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Infix operator is not supported"};
+                    };
+
+                    /* Evaluate lhs of infix expression. */
+                    struct _interpreter_value *infix_lhs_val;
+                    err = interpreter_eval_expr(interp,
+                                                &stmt->u.assign.lhs.u.infix.lhs,
+                                                env, &infix_lhs_val);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (infix_lhs_val->type.type != TYPE_OBJECT) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Lhs of infix expression must be an object"};
+                    }
+
+                    /* Rhs of index expression must be an identifier. */
+                    if (stmt->u.assign.lhs.u.infix.rhs->kind != EXPR_ID) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Rhs of index expression must be an "
+                                "identifier"};
+                    }
+
+                    /* Find field index. */
+                    int64_t field_idx =
+                        shgeti(infix_lhs_val->fields,
+                               stmt->u.assign.lhs.u.infix.rhs->u.id);
+                    if (field_idx == -1) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_FIELD,
+                            .u.field_msg = "Field not found"};
+                    }
+
+                    /* Assign value to field. */
+                    infix_lhs_val->fields[field_idx].value = rhs_val;
+
+                    break;
+                }
+                case EXPR_SUFFIX: {
+                    if (stmt->u.assign.lhs.u.suffix.op != SUFFIX_OP_INDEX) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Suffix operator is not supported"};
+                    };
+
+                    /* Evaluate base of index expression. */
+                    struct _interpreter_value *index_base_val;
+                    err = interpreter_eval_expr(interp,
+                                                &stmt->u.assign.lhs.u.suffix.e,
+                                                env, &index_base_val);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (index_base_val->type.type != TYPE_ARRAY) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Lhs of suffix expression must be an array"};
+                    }
+
+                    /* Evaluate index of index expression. */
+                    struct _interpreter_value *index_val;
+                    err = interpreter_eval_expr(
+                        interp, &stmt->u.assign.lhs.u.suffix.u.index, env,
+                        &index_val);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        return err;
+                    }
+                    if (index_val->type.type != TYPE_INT) {
+                        return (struct interpreter_error){
+                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                            .u.invalid_assignment_msg =
+                                "Index of suffix expression must be an "
+                                "integer"};
+                    }
+
+                    /* Assign value. */
+                    index_base_val->u.arr[index_val->u.i] = rhs_val;
+
+                    break;
+                }
+                default: {
+                    unimplemented();
+                    break;
+                }
             }
 
             break;
