@@ -452,6 +452,11 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
              * rhs's value to it. */
             *lhs_val = *rhs_val;
 
+            /* Add binding to env if lhs is identifier. */
+            if (stmt->u.assign.lhs.kind == EXPR_ID) {
+                shput(env->env, stmt->u.assign.lhs.u.id, lhs_val);
+            }
+
             break;
         }
         case STMT_EXPR: {
