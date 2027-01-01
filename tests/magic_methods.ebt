@@ -58,6 +58,11 @@ Array = class {
     __getitem__ = func(self, idx) {
         return self._inner[idx];
     };
+    __setitem__ = func(self, idx, x) {
+        self._inner[idx] = x;
+    };
 };
 arr = Array([1, 2, 3]);
 print arr[2];
+arr[0] = 4;
+print arr[0];
