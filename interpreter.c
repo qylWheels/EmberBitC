@@ -458,7 +458,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     /* Evaluate lhs of infix expression. */
                     struct _interpreter_value *infix_lhs_val;
                     err = interpreter_eval_expr(interp,
-                                                &stmt->u.assign.lhs.u.infix.lhs,
+                                                stmt->u.assign.lhs.u.infix.lhs,
                                                 env, &infix_lhs_val);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
@@ -505,7 +505,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     /* Evaluate base of index expression. */
                     struct _interpreter_value *index_base_val;
                     err = interpreter_eval_expr(interp,
-                                                &stmt->u.assign.lhs.u.suffix.e,
+                                                stmt->u.assign.lhs.u.suffix.e,
                                                 env, &index_base_val);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
@@ -520,7 +520,7 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     /* Evaluate index of index expression. */
                     struct _interpreter_value *index_val;
                     err = interpreter_eval_expr(
-                        interp, &stmt->u.assign.lhs.u.suffix.u.index, env,
+                        interp, stmt->u.assign.lhs.u.suffix.u.index, env,
                         &index_val);
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
