@@ -424,94 +424,33 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
 
     switch (stmt->kind) {
         case STMT_ASSIGN: {
-            /* Evaluate but not clone rhs. */
-            struct _interpreter_value *result;
-            err =
-                interpreter_eval_expr(interp, &stmt->u.assign.e, env, &result);
+            /* Evaluate rhs. */
+            struct _interpreter_value *rhs_val;
+            err = interpreter_eval_expr(interp, &stmt->u.assign.rhs, env,
+                                        &rhs_val);
             if (err.kind != INTERPRETER_ERR_OK) {
                 return err;
             }
 
-            switch (stmt->u.assign.lvalue_type) {
-                case ASSIGN_STMT_LVALUE_INDEX: {
-                    /* Find value of id. */
-                    struct _interpreter_value *id_value =
-                        interpreter_find_value(env, stmt->u.assign.id);
-                    if (id_value == NULL) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_UNBOUNDED,
-                            .u.unbounded_id = stmt->u.assign.id};
-                    }
-
-                    /* Evaluate index expression. */
-                    struct _interpreter_value *index_result;
-                    err = interpreter_eval_expr(interp, &stmt->u.assign.u.index,
-                                                env, &index_result);
-                    if (err.kind != INTERPRETER_ERR_OK) {
-                        return err;
-                    }
-
-                    /* Check index type. */
-                    if (index_result->type.type != TYPE_INT) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "index must be integer"};
-                    }
-
-                    /* Check index range. */
-                    if (index_result->u.i < 0 ||
-                        index_result->u.i >=
-                            (int64_t)arrlenu(id_value->u.arr)) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_INDEX,
-                            .u.index_msg = "index out of range"};
-                    }
-
-                    /* Set array element. */
-                    id_value->u.arr[index_result->u.i] = result;
-
-                    break;
+            /* If lhs is identifier and it is not found in env, create one. */
+            struct _interpreter_value *lhs_val;
+            if (stmt->u.assign.lhs.kind == EXPR_ID) {
+                lhs_val = interpreter_find_value(env, stmt->u.assign.lhs.u.id);
+                if (lhs_val == NULL) {
+                    lhs_val = objpool_get(&interp->_value_pool);
                 }
-                case ASSIGN_STMT_LVALUE_ID: {
-                    /* Add to environment, modify any existing binding. */
-                    shput(env->env, stmt->u.assign.id, result);
-
-                    break;
-                }
-                case ASSIGN_STMT_LVALUE_MEMBER: {
-                    /* Find value of object. */
-                    struct _interpreter_value *obj_value =
-                        interpreter_find_value(env, stmt->u.assign.id);
-                    if (obj_value == NULL) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_UNBOUNDED,
-                            .u.unbounded_id = stmt->u.assign.id};
-                    }
-                    if (obj_value->type.type != TYPE_OBJECT) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_TYPE,
-                            .u.type_msg = "expected object"};
-                    }
-
-                    /* Find field. */
-                    int64_t idx =
-                        shgeti(obj_value->fields, stmt->u.assign.u.field_id);
-                    if (idx == -1) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_FIELD,
-                            .u.field_msg = "field not found"};
-                    }
-
-                    /* Set field value. */
-                    obj_value->fields[idx].value = result;
-
-                    break;
-                }
-                default: {
-                    unimplemented();
-                    break;
+            } else {
+                /* Otherwise, evaluate lhs. */
+                err = interpreter_eval_expr(interp, &stmt->u.assign.lhs, env,
+                                            &lhs_val);
+                if (err.kind != INTERPRETER_ERR_OK) {
+                    return err;
                 }
             }
+
+            /* We have got lhs's value, i.e. lhs's reference. Now we can assign
+             * rhs's value to it. */
+            *lhs_val = *rhs_val;
 
             break;
         }
@@ -572,7 +511,8 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                 }
 
                 /* Evaluate statement block. */
-                /* XXX: We won't create child environment in while statement. */
+                /* XXX: We won't create child environment in while
+                 * statement. */
                 for (size_t i = 0; i < arrlenu(stmt->u.while_.body); i++) {
                     err = interpreter_eval_stmt(interp, &stmt->u.while_.body[i],
                                                 env, ret, retval);
@@ -729,7 +669,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                                   .u.unbounded_id = expr->u.id};
             }
 
-            /* Do not clone value. This should be done in related statements. */
+            /* Do not clone value. This should be done in related
+             * statements. */
             *result = id_result;
 
             break;
@@ -773,8 +714,8 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             int op = expr->u.infix.op;
 
             /* Check type according to operator. */
-            /* TODO: Do not check int or bool because magic methods can handle
-             * other types, such as __eq__, __lt__, etc. */
+            /* TODO: Do not check int or bool because magic methods can
+             * handle other types, such as __eq__, __lt__, etc. */
             bool is_int_op = (op == INFIX_OP_NOT_EQUAL);
             bool is_bool_op = (op == INFIX_OP_AND || op == INFIX_OP_OR);
             if (is_int_op && (lhs_result->type.type != TYPE_INT ||
@@ -1289,8 +1230,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         case TYPE_FUNC: {
                             /* Evaluate arguments. */
                             struct _interpreter_value **args = NULL;
-                            /* If is member access expression, add the object to
-                             * first argument, but we won't clone it. */
+                            /* If is member access expression, add the
+                             * object to first argument, but we won't clone
+                             * it. */
                             if (expr->u.suffix.e->u.infix.op ==
                                 INFIX_OP_GET_MEMBER) {
                                 struct _interpreter_value *object_val;
@@ -1382,9 +1324,10 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                                 return err;
                             }
                             /* Call. */
-                            /* Use init_result instead of result to store the
-                             * result of __init__, because __init__ returns nil
-                             * but result need to be the object. */
+                            /* Use init_result instead of result to store
+                             * the result of __init__, because __init__
+                             * returns nil but result need to be the object.
+                             */
                             struct _interpreter_value *init_result;
                             err = interpreter_eval_func(
                                 interp,
