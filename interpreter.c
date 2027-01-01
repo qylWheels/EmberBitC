@@ -510,12 +510,6 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
-                    if (index_base_val->type.type != TYPE_ARRAY) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
-                            .u.invalid_assignment_msg =
-                                "Lhs of suffix expression must be an array"};
-                    }
 
                     /* Evaluate index of index expression. */
                     struct _interpreter_value *index_val;
@@ -525,17 +519,50 @@ interpreter_eval_stmt(struct interpreter *interp, struct stmt *stmt,
                     if (err.kind != INTERPRETER_ERR_OK) {
                         return err;
                     }
-                    if (index_val->type.type != TYPE_INT) {
-                        return (struct interpreter_error){
-                            .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
-                            .u.invalid_assignment_msg =
-                                "Index of suffix expression must be an "
-                                "integer"};
+
+                    /* Step 1: try to assign value to array element. */
+                    if (index_base_val->type.type != TYPE_ARRAY) {
+                        goto cleanup_assign_arr_elem;
                     }
-
-                    /* Assign value. */
+                    if (index_val->type.type != TYPE_INT) {
+                        goto cleanup_assign_arr_elem;
+                    }
                     index_base_val->u.arr[index_val->u.i] = rhs_val;
+                    break;
 
+                cleanup_assign_arr_elem: /* Void. */
+
+                    /* Step 2: try to call __setitem__ method. */
+                    struct _interpreter_value **args = NULL;
+                    /* Get __setitem__ method. */
+                    int64_t setitem_method_idx =
+                        shgeti(index_base_val->fields, "__setitem__");
+                    if (setitem_method_idx == -1) {
+                        goto cleanup_assign_setitem;
+                    }
+                    /* Add base value to first argument. */
+                    arrput(args, index_base_val);
+                    /* Add index to second argument. */
+                    arrput(args, index_val);
+                    /* Add rhs to third argument. */
+                    arrput(args, rhs_val);
+                    /* Call. */
+                    struct _interpreter_value *result; /* We'll ignore this. */
+                    err = interpreter_eval_func(
+                        interp,
+                        index_base_val->fields[setitem_method_idx].value, env,
+                        &args, &result);
+                    if (err.kind != INTERPRETER_ERR_OK) {
+                        goto cleanup_assign_setitem;
+                    }
+                    break;
+
+                cleanup_assign_setitem:
+                    arrfree(args);
+                    return (struct interpreter_error){
+                        .kind = INTERPRETER_ERR_INVALID_ASSIGNMENT,
+                        .u.invalid_assignment_msg =
+                            "Failed to assign value to index expression"};
                     break;
                 }
                 default: {
