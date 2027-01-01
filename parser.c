@@ -251,18 +251,14 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
                                                     struct stmt *stmt) {
     struct token tok;
     struct lexer_error lerr;
+    struct parser_error perr;
 
     /* Initialize lvalue type to ID. */
     stmt->u.assign.lvalue_type = ASSIGN_STMT_LVALUE_ID;
 
-    /* Identifier. */
-    lerr = lexer_next_token(p->lexer, &tok);
-    handle_lex_err(lerr);
-    if (tok.type != TOKEN_ID) {
-        /* We have already checked it in parser_parse_stmt(). */
-        unreachable();
-    }
-    stmt->u.assign.id = strpool_get(&p->strpool, tok.u.id_start, tok.u.id_end);
+    /* Lhs base expression. */
+    perr = parser_parse_expr(p, &stmt->u.assign.lhs_base, 0);
+    handle_parse_err(perr);
 
     /* Check next token type. */
     lerr = lexer_peek_token(p->lexer, &tok);
@@ -336,7 +332,6 @@ static struct parser_error parser_parse_assign_stmt(struct parser *p,
 
     /* Expression. */
     struct expr expr;
-    struct parser_error perr;
     perr = parser_parse_expr(p, &expr, 0);
     handle_parse_err(perr);
 
@@ -1091,7 +1086,7 @@ static struct parser_error parser_parse_class_expr(struct parser *p,
         struct expr *e = objpool_get(&p->exprpool);
         e->kind = field.u.assign.e.kind;
         e->u = field.u.assign.e.u;
-        shput(expr->u.class_fields, field.u.assign.id, e);
+        shput(expr->u.class_fields, field.u.assign.lhs_base.u.id, e);
     }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};

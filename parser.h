@@ -115,7 +115,7 @@ struct stmt {
     union {
         struct {
             enum assign_stmt_lvalue_type lvalue_type;
-            const char *id;
+            struct expr lhs_base;
             union {
                 struct expr index;
                 const char *field_id;
