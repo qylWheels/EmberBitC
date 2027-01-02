@@ -51,8 +51,9 @@ struct _interpreter_value {
             } *fields;
         } class;
         /* args is a pointer to stb_arr of struct _interpreter_value *. */
-        struct _interpreter_value *(*cfunc)(struct interpreter *interp,
-                                            struct _interpreter_value ***args);
+        struct interpreter_error (*cfunc)(struct interpreter *interp,
+                                          struct _interpreter_value ***args,
+                                          struct _interpreter_value **result);
     } u;
 };
 
