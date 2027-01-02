@@ -313,12 +313,8 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     interp->value_count_after_last_gc = objpool_count(&interp->_value_pool);
     interp->gc_counter = 0;
 
-    /* Initialize builtin-in field names. */
-    interp->_builtin_field_names = NULL;
-    const char **int_field_names = NULL;
-    arrput(int_field_names, "__eq__");
-    hmput(interp->_builtin_field_names, (struct type){.type = TYPE_INT},
-          int_field_names);
+    /* Initialize builtins. */
+    interpreter_init_builtins(interp);
 
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
