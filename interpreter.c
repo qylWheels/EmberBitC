@@ -310,6 +310,7 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
     interp->_root_env = (struct _interpreter_env){
         .parent = NULL, .children = NULL, .env = NULL};
     objpool_init(&interp->_value_pool, sizeof(struct _interpreter_value));
+    strpool_init(&interp->_str_pool);
     interp->value_count_after_last_gc = objpool_count(&interp->_value_pool);
     interp->gc_counter = 0;
 
@@ -326,6 +327,7 @@ struct interpreter_error interpreter_deinit(struct interpreter *interp) {
     }
     hmfree(interp->_builtin_field_names);
 
+    strpool_deinit(&interp->_str_pool);
     objpool_deinit(&interp->_value_pool);
     interp->_top_defs = NULL;
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
