@@ -50,6 +50,8 @@ struct _interpreter_value {
                 struct expr *value;
             } *fields;
         } class;
+        /* args is a pointer to stb_arr of struct _interpreter_value *. */
+        struct _interpreter_value *(*cfunc)(struct _interpreter_value ***args);
     } u;
 };
 
