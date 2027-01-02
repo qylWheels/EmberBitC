@@ -51,6 +51,10 @@ interpreter_clone_value(struct interpreter *interp,
             cloned_value->u = value->u;
             return cloned_value;
         }
+        case TYPE_STR: {
+            unimplemented();
+            break;
+        }
         case TYPE_ARRAY: {
             cloned_value->u.arr = NULL;
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
