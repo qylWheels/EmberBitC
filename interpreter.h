@@ -6,6 +6,8 @@
 
 #include <stdint.h>
 
+struct interpreter;
+
 enum interpreter_error_kind {
     INTERPRETER_ERR_OK,
     INTERPRETER_ERR_TYPE,
