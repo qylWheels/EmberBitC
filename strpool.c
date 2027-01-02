@@ -9,7 +9,7 @@ void strpool_init(struct strpool *pool) { pool->_map = NULL; }
 
 void strpool_deinit(struct strpool *pool) {
     /* Free strings. */
-    for (int i = 0; i < shlenu(pool->_map); i++) {
+    for (size_t i = 0; i < shlenu(pool->_map); i++) {
         free((void *)pool->_map[i].key);
     }
 
