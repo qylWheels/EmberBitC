@@ -12,6 +12,24 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * @brief Skip whitespace characters.
+ *
+ * @param currptr Current character pointer.
+ * @param line Line number.
+ * @param col Column number.
+ */
+#define SKIP_WHITESPACE(currptr, line, col)                                    \
+    while (isspace(*currptr)) {                                                \
+        if (*currptr == '\n') {                                                \
+            line++;                                                            \
+            col = 0;                                                           \
+        } else {                                                               \
+            col++;                                                             \
+        }                                                                      \
+        currptr++;                                                             \
+    }
+
 void lexer_print_error_msg(struct lexer_error *err) {
     struct strpool pool;
     strpool_init(&pool);
