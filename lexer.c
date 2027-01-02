@@ -117,6 +117,7 @@ struct lexer_error lexer_init(struct lexer *l, const char *src) {
           ((struct _symbol_info){1, TOKEN_SB_LEFT_CURLY_BRACE}));
     shput(l->_symbols, "}",
           ((struct _symbol_info){1, TOKEN_SB_RIGHT_CURLY_BRACE}));
+    shput(l->_symbols, "\"", ((struct _symbol_info){1, TOKEN_SB_QUOTE}));
 
     return (struct lexer_error){.type = LEXER_ERR_OK};
 }
@@ -304,4 +305,56 @@ struct lexer_error lexer_skip_n_tokens(struct lexer *l, uint64_t n) {
     struct lexer_error err = lexer_next_n_tokens(l, n, toks);
     free(toks);
     return err;
+}
+
+struct lexer_error lexer_parse_next_str_lit(struct lexer *l,
+                                            struct token *tok) {
+    uint64_t start_line = l->line, start_col = l->col;
+    const char *start = l->_curr;
+
+    while (*l->_curr != '"') {
+        if (*l->_curr == '\n') {
+            l->line++;
+            l->col = 0;
+        } else {
+            l->col++;
+        }
+        l->_curr++;
+    }
+
+    tok->type = TOKEN_LIT_STR;
+    tok->start = start;
+    tok->end = l->_curr;
+    tok->line = start_line;
+    tok->col = start_col;
+    tok->u.str_start = tok->start;
+    tok->u.str_end = tok->end;
+
+    return (struct lexer_error){.type = LEXER_ERR_OK};
+}
+
+struct lexer_error lexer_parse_peek_str_lit(struct lexer *l,
+                                            struct token *tok) {
+    uint64_t line = l->line, col = l->col;
+    const char *p = l->_curr;
+
+    while (*p != '"') {
+        if (*p == '\n') {
+            line++;
+            col = 0;
+        } else {
+            col++;
+        }
+        p++;
+    }
+
+    tok->type = TOKEN_LIT_STR;
+    tok->start = l->_curr;
+    tok->end = p;
+    tok->line = l->line;
+    tok->col = l->col;
+    tok->u.str_start = tok->start;
+    tok->u.str_end = tok->end;
+
+    return (struct lexer_error){.type = LEXER_ERR_OK};
 }

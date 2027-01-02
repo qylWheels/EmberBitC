@@ -43,9 +43,11 @@ enum token_type {
     TOKEN_SB_RIGHT_SQUARE_BRACKET,
     TOKEN_SB_LEFT_CURLY_BRACE,
     TOKEN_SB_RIGHT_CURLY_BRACE,
+    TOKEN_SB_QUOTE,
 
     /* Literals */
     TOKEN_LIT_INT,
+    TOKEN_LIT_STR,
 
     /* Identifiers */
     TOKEN_ID,
@@ -62,6 +64,9 @@ struct token {
         int64_t i;
         struct {
             const char *id_start, *id_end; /* [id_start, id_end) */
+        };
+        struct {
+            const char *str_start, *str_end; /* [str_start, str_end) */
         };
     } u;
 };
@@ -120,5 +125,10 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
                                        struct token *toks);
 struct lexer_error lexer_skip_token(struct lexer *l);
 struct lexer_error lexer_skip_n_tokens(struct lexer *l, uint64_t n);
+
+/* XXX: Only these two functions is able to parse string literal, i.e.
+ * characters between a pair of quotes. */
+struct lexer_error lexer_parse_next_str_lit(struct lexer *l, struct token *tok);
+struct lexer_error lexer_parse_peek_str_lit(struct lexer *l, struct token *tok);
 
 #endif /* _EMBERBIT_LEXER_H_ */
