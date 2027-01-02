@@ -6,4 +6,5 @@ This is a
 multiline string!";
 
 print s.to_uppercase();
-print "this will be an uppercased string!!!".to_uppercase();
+print "this will be an uppercase string!!".to_uppercase();
+print "THIS WILL BE AN LOWERCASE STRING!!".to_lowercase();
