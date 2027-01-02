@@ -291,8 +291,27 @@ void interpreter_print_error_msg(const struct interpreter_error *err) {
                     err->u.unbounded_id);
             break;
         }
+        case INTERPRETER_ERR_RETURN: {
+            fprintf(stderr, "Interpreter return error: %s\n",
+                    err->u.return_msg);
+            break;
+        }
         case INTERPRETER_ERR_INDEX: {
             fprintf(stderr, "Interpreter error: %s\n", err->u.index_msg);
+            break;
+        }
+        case INTERPRETER_ERR_FIELD: {
+            fprintf(stderr, "Interpreter field error: %s\n", err->u.field_msg);
+            break;
+        }
+        case INTERPRETER_ERR_INVALID_ASSIGNMENT: {
+            fprintf(stderr, "Interpreter invalid assignment error: %s\n",
+                    err->u.invalid_assignment_msg);
+            break;
+        }
+        case INTERPRETER_ERR_INVALID_ARGUMENT: {
+            fprintf(stderr, "Interpreter invalid argument error: %s\n",
+                    err->u.invalid_arg_msg);
             break;
         }
         case INTERPRETER_ERR_OK: {
