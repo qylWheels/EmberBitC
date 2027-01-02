@@ -1551,6 +1551,37 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
                             break;
                         }
+                        case TYPE_C_FUNC: {
+                            /* Evaluate arguments. */
+                            struct _interpreter_value **args = NULL;
+                            /* Add object to first argument. */
+                            arrput(args, base_val);
+                            /* Evaluate other arguments. */
+                            for (uint64_t i = 0;
+                                 i < arrlenu(expr->u.suffix.u.args); i++) {
+                                struct _interpreter_value *arg;
+                                err = interpreter_eval_expr(
+                                    interp, &expr->u.suffix.u.args[i], env,
+                                    &arg);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    arrfree(args);
+                                    return err;
+                                }
+                                arrput(args, arg);
+                            }
+
+                            /* Call. */
+                            err = base_val->u.cfunc(interp, &args, result);
+                            if (err.kind != INTERPRETER_ERR_OK) {
+                                arrfree(args);
+                                return err;
+                            }
+
+                            /* Free arguments. */
+                            arrfree(args);
+
+                            break;
+                        }
                         default: {
                             struct _interpreter_value **args = NULL;
                             /* Get __call__ method. */
