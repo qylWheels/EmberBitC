@@ -14,6 +14,7 @@ enum interpreter_error_kind {
     INTERPRETER_ERR_INDEX,
     INTERPRETER_ERR_FIELD,
     INTERPRETER_ERR_INVALID_ASSIGNMENT,
+    INTERPRETER_ERR_INVALID_ARGUMENT,
 };
 
 struct interpreter_error {
@@ -25,6 +26,7 @@ struct interpreter_error {
         const char *index_msg;
         const char *field_msg;
         const char *invalid_assignment_msg;
+        const char *invalid_arg_msg;
     } u;
 };
 
