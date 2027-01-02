@@ -5,6 +5,7 @@ enum type_kind {
     TYPE_NIL,
     TYPE_BOOL,
     TYPE_INT,
+    TYPE_STR,
     TYPE_ARRAY,
     TYPE_FUNC,
     TYPE_CLASS,
