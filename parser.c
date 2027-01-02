@@ -529,7 +529,7 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 
             break;
         }
-        case TOKEN_LIT_STR: {
+        case TOKEN_SB_QUOTE: {
             perr = parser_parse_str_lit_expr(p, expr);
             handle_parse_err(perr);
 
