@@ -38,6 +38,7 @@ struct _interpreter_value {
     union {
         bool b;
         int64_t i;
+        const char *s;
         struct _interpreter_value **arr;
         struct {
             const char ***params;

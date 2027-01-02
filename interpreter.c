@@ -778,6 +778,11 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             (*result)->u.i = expr->u.i;
             break;
         }
+        case EXPR_STR_LIT: {
+            (*result)->type = (struct type){.type = TYPE_STR};
+            (*result)->u.s = expr->u.str;
+            break;
+        }
         case EXPR_ID: {
             /* Look up identifier in environment chain. */
             struct _interpreter_value *id_result =
