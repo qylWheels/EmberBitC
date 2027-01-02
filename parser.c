@@ -27,6 +27,8 @@ static struct parser_error parser_parse_if_stmt(struct parser *p,
 
 static struct parser_error parser_parse_expr(struct parser *p,
                                              struct expr *expr, int32_t min_bp);
+static struct parser_error parser_parse_str_lit_expr(struct parser *p,
+                                                     struct expr *expr);
 static struct parser_error parser_parse_array_expr(struct parser *p,
                                                    struct expr *expr);
 static struct parser_error parser_parse_func_expr(struct parser *p,
@@ -527,6 +529,12 @@ static struct parser_error parser_nud(struct parser *p, struct expr *expr) {
 
             break;
         }
+        case TOKEN_LIT_STR: {
+            perr = parser_parse_str_lit_expr(p, expr);
+            handle_parse_err(perr);
+
+            break;
+        }
         default: {
             return (struct parser_error){.kind = PARSER_ERR_SYNTAX,
                                          .line = tok.line,
@@ -773,6 +781,43 @@ parser_parse_expr(struct parser *p, struct expr *expr, int32_t min_bp) {
     }
 
     *expr = *lhs;
+
+    return (struct parser_error){.kind = PARSER_ERR_OK};
+}
+
+static struct parser_error parser_parse_str_lit_expr(struct parser *p,
+                                                     struct expr *expr) {
+    struct lexer_error lerr;
+    struct token tok;
+
+    expr->kind = EXPR_STR_LIT;
+
+    /* "\"". */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_SB_QUOTE) {
+        return (struct parser_error){
+            .kind = PARSER_ERR_SYNTAX,
+            .line = tok.line,
+            .col = tok.col,
+            .u.msg = "expected quote for beginning of string literal"};
+    }
+
+    /* String content. */
+    lerr = lexer_parse_next_str_lit(p->lexer, &tok);
+    handle_lex_err(lerr);
+    expr->u.str = strpool_get(&p->strpool, tok.u.str_start, tok.u.str_end);
+
+    /* "\"". */
+    lerr = lexer_next_token(p->lexer, &tok);
+    handle_lex_err(lerr);
+    if (tok.type != TOKEN_SB_QUOTE) {
+        return (struct parser_error){
+            .kind = PARSER_ERR_SYNTAX,
+            .line = tok.line,
+            .col = tok.col,
+            .u.msg = "expected quote for end of string literal"};
+    }
 
     return (struct parser_error){.kind = PARSER_ERR_OK};
 }

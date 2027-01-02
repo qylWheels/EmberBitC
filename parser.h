@@ -11,6 +11,7 @@
 enum expr_kind {
     EXPR_NIL,
     EXPR_INT_LIT,
+    EXPR_STR_LIT,
     EXPR_ID,
     EXPR_ARRAY,
     EXPR_PREFIX,
@@ -59,6 +60,7 @@ struct expr {
     enum expr_kind kind;
     union {
         int64_t i;
+        const char *str;
         const char *id;
         struct expr *arr_elems;
         struct {
