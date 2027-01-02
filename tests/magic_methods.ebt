@@ -32,6 +32,7 @@ Int = class {
     };
 };
 
+# This is a single line comment.
 print Int == Int(1).__class__;
 print Int(1).__class__ == Int(2).__class__;
 
@@ -49,10 +50,12 @@ print Int(101) >= Int(202);
 print Int(101) > Int(202);
 print Int(90)(1, 2)(1, 2)(1, 2)(1, 1)._n;
 
+# This is a comment.
+# This line is just for multiline comments.
 Array = class {
     _inner = nil;
 
-    __init__ = func(self, arr) {
+    __init__ = func(self, arr) { # Comment can be placed in the same line with code.
         self._inner = arr;
     };
     __getitem__ = func(self, idx) {
