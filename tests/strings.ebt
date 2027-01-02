@@ -1,2 +1,6 @@
 s = "Hello, EmberBit!";
 print s;
+
+print "Hello,
+This is a
+multiline string!";
