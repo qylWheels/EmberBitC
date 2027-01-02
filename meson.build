@@ -8,5 +8,6 @@ project(
 )
 executable(
     'emberbit',
-    ['main.c', 'lexer.c', 'parser.c', 'strpool.c', 'objpool.c', 'interpreter.c'],
+    ['main.c', 'lexer.c', 'parser.c', 'strpool.c', 'objpool.c', 'interpreter.c',
+     'builtins.c'],
 )
