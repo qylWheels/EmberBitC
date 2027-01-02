@@ -861,6 +861,12 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
             str_to_uppercase_method->fields = NULL;
             str_to_uppercase_method->u.cfunc = str_to_uppercase;
             shput((*result)->fields, "to_uppercase", str_to_uppercase_method);
+            struct _interpreter_value *str_to_lowercase_method =
+                objpool_get(&interp->_value_pool);
+            str_to_lowercase_method->type = (struct type){.type = TYPE_C_FUNC};
+            str_to_lowercase_method->fields = NULL;
+            str_to_lowercase_method->u.cfunc = str_to_lowercase;
+            shput((*result)->fields, "to_lowercase", str_to_lowercase_method);
 
             /* Set value. */
             (*result)->u.s = expr->u.str;
