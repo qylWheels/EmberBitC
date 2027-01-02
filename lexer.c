@@ -30,6 +30,17 @@
         currptr++;                                                             \
     }
 
+#define SKIP_COMMENT(currptr, line, col)                                       \
+    if (*currptr == '#') {                                                     \
+        while (*currptr != '\n') {                                             \
+            col++;                                                             \
+            currptr++;                                                         \
+        }                                                                      \
+        /* Skip '\n'. */                                                       \
+        col++;                                                                 \
+        currptr++;                                                             \
+    }
+
 void lexer_print_error_msg(struct lexer_error *err) {
     struct strpool pool;
     strpool_init(&pool);
