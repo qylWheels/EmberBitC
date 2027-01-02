@@ -88,5 +88,7 @@ struct interpreter_error interpreter_init(struct interpreter *interp,
                                           struct top_def **top_defs);
 struct interpreter_error interpreter_deinit(struct interpreter *interp);
 struct interpreter_error interpreter_run(struct interpreter *interp);
+struct interpreter_error interpreter_get_value_pool(struct interpreter *interp,
+                                                    struct objpool **pool);
 
 #endif /* _EMBERBIT_INTERPRETER_H_ */

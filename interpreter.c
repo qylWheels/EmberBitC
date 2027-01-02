@@ -1583,3 +1583,9 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
 
     return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
 }
+
+struct interpreter_error interpreter_get_value_pool(struct interpreter *interp,
+                                                    struct objpool **pool) {
+    *pool = &interp->_value_pool;
+    return (struct interpreter_error){.kind = INTERPRETER_ERR_OK};
+}
