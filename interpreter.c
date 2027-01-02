@@ -164,6 +164,7 @@ static void interpreter_gc_mark_obj(struct _interpreter_value *obj,
         case TYPE_NIL:
         case TYPE_BOOL:
         case TYPE_INT:
+        case TYPE_STR:
         case TYPE_FUNC:
         case TYPE_CLASS:
         case TYPE_OBJECT: {
