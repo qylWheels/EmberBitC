@@ -844,7 +844,27 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
         }
         case EXPR_STR_LIT: {
             (*result)->type = (struct type){.type = TYPE_STR};
+
+            /* Set class to Str. */
+            (*result)->fields = NULL;
+            struct _interpreter_value *str_class =
+                interpreter_find_value(env, "Str");
+            if (str_class == NULL) {
+                unreachable();
+            }
+            shput((*result)->fields, "__class__", str_class);
+
+            /* Set methods. */
+            struct _interpreter_value *str_to_uppercase_method =
+                objpool_get(&interp->_value_pool);
+            str_to_uppercase_method->type = (struct type){.type = TYPE_C_FUNC};
+            str_to_uppercase_method->fields = NULL;
+            str_to_uppercase_method->u.cfunc = str_to_uppercase;
+            shput((*result)->fields, "to_uppercase", str_to_uppercase_method);
+
+            /* Set value. */
             (*result)->u.s = expr->u.str;
+
             break;
         }
         case EXPR_ID: {
