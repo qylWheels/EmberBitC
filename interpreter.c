@@ -1554,8 +1554,19 @@ interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                         case TYPE_C_FUNC: {
                             /* Evaluate arguments. */
                             struct _interpreter_value **args = NULL;
-                            /* Add object to first argument. */
-                            arrput(args, base_val);
+                            /* If is member access expression, add the
+                             * object to first argument. */
+                            if (expr->u.suffix.e->u.infix.op ==
+                                INFIX_OP_GET_MEMBER) {
+                                struct _interpreter_value *self_val;
+                                err = interpreter_eval_expr(
+                                    interp, expr->u.suffix.e->u.infix.lhs, env,
+                                    &self_val);
+                                if (err.kind != INTERPRETER_ERR_OK) {
+                                    return err;
+                                }
+                                arrput(args, self_val);
+                            }
                             /* Evaluate other arguments. */
                             for (uint64_t i = 0;
                                  i < arrlenu(expr->u.suffix.u.args); i++) {
