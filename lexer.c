@@ -37,7 +37,8 @@
             currptr++;                                                         \
         }                                                                      \
         /* Skip '\n'. */                                                       \
-        col++;                                                                 \
+        line++;                                                                \
+        col = 0;                                                               \
         currptr++;                                                             \
     }
 
