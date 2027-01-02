@@ -10,6 +10,7 @@ enum type_kind {
     TYPE_FUNC,
     TYPE_CLASS,
     TYPE_OBJECT,
+    TYPE_C_FUNC, /* Function in C. */
 };
 struct type {
     enum type_kind type;
