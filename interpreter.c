@@ -92,6 +92,10 @@ static void interpreter_print_value(const struct _interpreter_value *value) {
             printf("%lld", value->u.i);
             break;
         }
+        case TYPE_STR: {
+            printf("%s", value->u.s);
+            break;
+        }
         case TYPE_ARRAY: {
             printf("[");
             for (uint64_t i = 0; i < arrlenu(value->u.arr); i++) {
