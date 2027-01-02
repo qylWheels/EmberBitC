@@ -72,6 +72,10 @@ interpreter_clone_value(struct interpreter *interp,
             cloned_value->u = value->u;
             return cloned_value;
         }
+        case TYPE_C_FUNC: {
+            cloned_value->u = value->u;
+            return cloned_value;
+        }
         default: {
             unreachable();
         }
@@ -117,6 +121,10 @@ static void interpreter_print_value(const struct _interpreter_value *value) {
         }
         case TYPE_OBJECT: {
             printf("<object at %p>", (void *)value);
+            break;
+        }
+        case TYPE_C_FUNC: {
+            printf("<builtin function>");
             break;
         }
         default: {
@@ -167,7 +175,8 @@ static void interpreter_gc_mark_obj(struct _interpreter_value *obj,
         case TYPE_STR:
         case TYPE_FUNC:
         case TYPE_CLASS:
-        case TYPE_OBJECT: {
+        case TYPE_OBJECT:
+        case TYPE_C_FUNC: {
             /* These types have no children values. */
             break;
         }
