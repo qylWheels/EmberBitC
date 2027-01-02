@@ -39,3 +39,7 @@ const char *strpool_get(struct strpool *pool, const char *begin,
     shput(pool->_map, str, true);
     return str;
 }
+
+const char *strpool_get2(struct strpool *pool, const char *s) {
+    return strpool_get(pool, s, s + strlen(s));
+}
