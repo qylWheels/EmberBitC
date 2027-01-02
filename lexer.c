@@ -139,15 +139,7 @@ struct lexer_error lexer_next_token(struct lexer *l, struct token *tok) {
 struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
                                        struct token *toks) {
     /* Skip whitespace. */
-    while (isspace(*l->_curr)) {
-        if (*l->_curr == '\n') {
-            l->line++;
-            l->col = 0;
-        } else {
-            l->col++;
-        }
-        l->_curr++;
-    }
+    SKIP_WHITESPACE(l->_curr, l->line, l->col);
 
     /* Skip comments, comments are single line. */
     if (*l->_curr == '#') {
@@ -194,15 +186,7 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
         int64_t longest_int = 0;
 
         /* Skip whitespace. */
-        while (isspace(*p)) {
-            if (*p == '\n') {
-                line++;
-                col = 0;
-            } else {
-                col++;
-            }
-            p++;
-        }
+        SKIP_WHITESPACE(p, line, col);
 
         /* Skip comments, comments are single line. */
         if (*p == '#') {
