@@ -1,4 +1,5 @@
 #include "interpreter.h"
+#include "builtins.h"
 #include "parser.h"
 #include "types.h"
 #include "utils.h"
@@ -27,6 +28,34 @@ static struct interpreter_error
 interpreter_eval_expr(struct interpreter *interp, struct expr *expr,
                       struct _interpreter_env *env,
                       struct _interpreter_value **result);
+
+/* Initialize builtin classes and functions. */
+/* Must be called in interpreter_init(). */
+static void interpreter_init_builtins(struct interpreter *interp) {
+    /* Initialize Str class. */
+    struct _interpreter_value *str_class = objpool_get(&interp->_value_pool);
+    str_class->type = (struct type){.type = TYPE_CLASS};
+    str_class->fields = NULL;
+
+    /* Initialize Str class methods. */
+    struct _interpreter_value *str_to_lowercase_method =
+        objpool_get(&interp->_value_pool);
+    str_to_lowercase_method->type = (struct type){.type = TYPE_C_FUNC};
+    str_to_lowercase_method->fields = NULL;
+    str_to_lowercase_method->u.cfunc = str_to_lowercase;
+    shput(str_class->fields, "to_lowercase", str_to_lowercase_method);
+    struct _interpreter_value *str_to_uppercase_method =
+        objpool_get(&interp->_value_pool);
+    str_to_uppercase_method->type = (struct type){.type = TYPE_C_FUNC};
+    str_to_uppercase_method->fields = NULL;
+    str_to_uppercase_method->u.cfunc = str_to_uppercase;
+    shput(str_class->fields, "to_uppercase", str_to_uppercase_method);
+
+    /* Add Str class to root environment. */
+    shput(interp->_root_env.env, "Str", str_class);
+
+    return;
+}
 
 /* Clone. */
 static struct _interpreter_value *
