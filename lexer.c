@@ -153,15 +153,7 @@ struct lexer_error lexer_next_n_tokens(struct lexer *l, uint64_t n,
     SKIP_WHITESPACE(l->_curr, l->line, l->col);
 
     /* Skip comments, comments are single line. */
-    if (*l->_curr == '#') {
-        while (*l->_curr != '\n') {
-            l->col++;
-            l->_curr++;
-        }
-        /* Skip '\n'. */
-        l->col++;
-        l->_curr++;
-    }
+    SKIP_COMMENT(l->_curr, l->line, l->col);
 
     struct lexer_error err = lexer_peek_n_tokens(l, n, toks);
     if (err.type != LEXER_ERR_OK) {
@@ -200,15 +192,7 @@ struct lexer_error lexer_peek_n_tokens(const struct lexer *l, uint64_t n,
         SKIP_WHITESPACE(p, line, col);
 
         /* Skip comments, comments are single line. */
-        if (*p == '#') {
-            while (*p != '\n') {
-                col++;
-                p++;
-            }
-            /* Skip '\n'. */
-            col++;
-            p++;
-        }
+        SKIP_COMMENT(p, line, col);
 
         /* Keywords */
         for (int i = 0; i < shlen(l->_keywords); i++) {
